@@ -1,0 +1,125 @@
+/* 运维状态：用文字、实色徽标与灯点共同表达，不依赖背景渐变或闪烁。 */
+body { --success: var(--nx-ok); --success-soft: rgba(63,174,106,.14); --warning: var(--nx-warn); --warning-soft: rgba(224,163,46,.18); --danger: var(--nx-danger); --danger-soft: rgba(232,93,58,.14); }
+body.dark { --success: #6FD79A; --success-soft: rgba(63,174,106,.2); --warning: #F2C766; --warning-soft: rgba(224,163,46,.2); --danger: #FF8E76; --danger-soft: rgba(232,93,58,.2); }
+.signal-normal { --signal: var(--success); --signal-soft: var(--success-soft); }
+.signal-warning { --signal: var(--warning); --signal-soft: var(--warning-soft); }
+.signal-error { --signal: var(--danger); --signal-soft: var(--danger-soft); }
+.signal-unknown { --signal: var(--muted); --signal-soft: var(--soft); }
+.status-chip, .connection[class*="signal-"] { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 5px 10px; border: 1px solid var(--signal, var(--line)); border-radius: 999px; background: var(--signal-soft, var(--soft)); color: var(--signal, var(--text)); font-weight: 700; line-height: 1.4; white-space: nowrap; }
+.signal-dot { width: 9px; height: 9px; }
+.signal-dot { width: 8px; height: 8px; border-radius: 1px; background: currentColor; }
+.signal-dot.normal { color: var(--nx-ok); }
+.signal-dot.warning { color: var(--nx-warn); }
+.signal-dot.error { color: var(--nx-danger); }
+/* 灯点：实心点 + 1px 同色描边环，不做光晕 */
+.signal-dot::after { content: ""; position: absolute; inset: -3px; border: 1px solid currentColor; opacity: .35; border-radius: 50%; }
+.signal-dot { position: relative; animation: nx-dot-breathe 2.6s ease-in-out infinite; }
+@keyframes nx-dot-breathe { 0%, 100% { opacity: 1; } 50% { opacity: .5; } }
+@media (prefers-reduced-motion: reduce) { .signal-dot { animation: none; } }
+.runtime-checks > div[class*="signal-"] { padding: 10px 12px; border: 1px solid var(--line); border-left: 4px solid var(--signal); border-radius: var(--nx-radius-sm); background: var(--signal-soft); }
+.runtime-checks > div[class*="signal-"] > .status-chip { color: var(--signal); margin: 0; font-size: 12px; align-self: flex-start; }
+.service-panel .runtime-checks > div > .status-chip { align-self: center; }
+.runtime-checks { gap: 8px; }
+.service-panel .runtime-checks { display: grid; }
+.edge-status > div { gap: 8px; padding: 6px 0; }
+.edge-status .status-chip { min-width: 46px; padding: 3px 6px; font-size: 11px; color: var(--signal); }
+.runtime-summary[class*="signal-"] { border: 1px solid var(--signal); border-left-width: 4px; color: var(--signal); background: var(--signal-soft); }
+.hero-health-caption.status-chip { width: fit-content; min-height: 30px; }
+.health-segments span { min-height: 7px; }
+.service-status .connection { min-width: 142px; box-sizing: border-box; }
+.hero-health-main strong, .metric-card > strong { font-variant-numeric: tabular-nums; }
+/* 首屏不再从位移和半透明状态进入；数据状态刷新仍按真实响应更新。 */
+#content.enter { animation: none; }
+.operator-help { margin: 6px 0; color: var(--muted); font-size: 12px; }
+.operator-help > summary { cursor: pointer; width: fit-content; }
+.operator-help[open] { padding: 12px; border: 1px solid var(--line); border-radius: var(--nx-radius-sm); }
+.page-heading { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.active-database-badge { max-width: 260px; }
+.active-database-badge span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media(max-width:1100px) { .active-database-badge { max-width: 155px; } .brand .version { display: none; } }
+@media (max-width: 760px) { .service-status .connection { min-width: 108px; } .runtime-checks > div[class*="signal-"] { padding: 9px; } }
+
+/* ===== 可读性基线（用户反馈：文字发虚看不清，先保证读得清再谈科技感） =====
+   字号下限：正文与表单标签 ≥13px、辅助说明与表头 ≥12px、按钮 ≥13px；
+   对比度：正文 ≥7:1，次要文字 ≥4.5:1，占位符 ≥3:1 但要能辨认；
+   字重：表单标签 600，正文 450~500，不用 300；行高：表单 1.5、说明段落 1.65。 */
+body { font-size: 14.5px; line-height: 1.6; }
+
+main, .workspace, .inspector, main p, main li, main dd, main dt, main td { font-size: 13.5px; }
+
+/* 辅助说明统一用最深的次级色，不再用浅灰 */
+.page-heading p,
+.page-heading .details,
+.small-label,
+.nav-note,
+.panel-note,
+.hint,
+.muted,
+.caption,
+.long-zh,
+.details,
+details > summary,
+.wave-studio-title p,
+.wave-dropzone-hint,
+.wave-detection-hint,
+.wave-status-meta,
+.wave-note,
+.nx-panel-hint,
+.nx-panel-foot,
+.nx-panel-empty,
+.nx-metric-note,
+.nx-metric-label,
+.nx-recent-meta,
+.nx-weather-card__meta { font-size: 12.5px; line-height: 1.65; color: var(--nx-ink-3); }
+
+/* 表头 ≥12px 且加粗到 600 */
+th, .table-scroll th, .table th, table thead th { font-size: 12.5px; font-weight: 600; color: var(--nx-ink-2); }
+
+/* 表单标签 13px / 600 */
+label, .filters label, .field-label, .wave-param > span, .form-field > label { font-size: 13px; font-weight: 600; line-height: 1.5; color: var(--nx-ink-2); }
+
+/* 输入与按钮字号下限 */
+button, input, select, textarea, .page-tabs button, .nav-button, .wave-btn, .wave-capsule { font-size: 13px; }
+input, select, textarea { line-height: 1.5; }
+input::placeholder, textarea::placeholder { color: var(--nx-placeholder); opacity: 1; }
+::placeholder { color: var(--nx-placeholder); opacity: 1; }
+
+/* 说明段落行高放宽 */
+main p, .workspace p, .inspector p { line-height: 1.65; }
+
+/* 单位与纯装饰角标允许小字号，但不再承载信息 */
+.nx-metric-value small, .nx-kpi-unit { font-size: 12px; }
+/* 补充：页面说明与表单输入的字号/字重 */
+.page-heading p { font-size: 13px; }
+.page-heading .details, .page-heading .details > summary { font-size: 12.5px; color: var(--nx-ink-3); }
+input, select, textarea { font-weight: 450; color: var(--nx-ink); }
+select option { color: var(--nx-ink); background: var(--nx-surface); }
+/* 主操作按钮统一用 cta token，保证正文级对比度 */
+.primary,
+button.primary,
+.wave-btn.primary { background: var(--nx-cta-bg); border-color: var(--nx-cta-bg); color: var(--nx-cta-ink); }
+.primary:hover,
+button.primary:hover { background: var(--nx-cta-bg-hover); border-color: var(--nx-cta-bg-hover); }
+
+/* 12px 以下的残留说明文字统一抬到 12.5px */
+.workspace-mark,
+.chart-caption,
+.eyebrow,
+.status-chip,
+.badge,
+.chip,
+.panel-caption,
+.nx-province-text small,
+.nx-weather-card__chip,
+.nx-weather-card__foot { font-size: 12.5px; }
+
+/* 警告语气文字用更深的琥珀色，浅色底也过 4.5:1 */
+.wave-detection-hint[data-tone="warn"] { color: #8A5A06; }
+body.dark .wave-detection-hint[data-tone="warn"] { color: var(--nx-warn); }
+
+/* 深色主题的激活页签/胶囊改用正文墨色，不用品牌蓝做小字 */
+body.dark .wave-capsule[data-active="true"] { color: var(--nx-ink); }
+/* 侧栏运行检查：窄列里徽标被裁切，允许换行并禁止省略文字 */
+.runtime-checks > div { flex-wrap: wrap; row-gap: 6px; }
+.runtime-checks .status-chip { min-width: 0; white-space: nowrap; }
+

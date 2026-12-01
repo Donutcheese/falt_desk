@@ -1,0 +1,655 @@
+/**
+ * 波形工作台（.all / COMTRADE 统一导入 + 三视图 + 读数）。
+ *
+ * 视觉依据 docs/design/ningxia-ui-v1.md 第 7 节：
+ * 墨绿波形底 #12211C、青 #1DB8C9 / 金 #FFC34D / 故障 #E85D3A、
+ * 圆角工具条与格式胶囊；页面卡片沿用第 2、4 节的设计 token。
+ */
+
+.wave-studio {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px 18px 20px;
+  border: 1px solid rgba(36, 48, 40, 0.14);
+  border-radius: var(--nx-radius-lg, 22px);
+  background: var(--nx-surface, #fffdf7);
+  color: var(--nx-ink, #243028);
+  overflow: hidden;
+}
+
+.wave-studio::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: linear-gradient(90deg, var(--nx-cyan, #1db8c9), var(--nx-gold, #ffc34d) 62%, var(--nx-fault, #e85d3a));
+}
+
+.wave-studio-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.wave-studio-title {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.wave-studio-title h2 {
+  margin: 0;
+  font-family: var(--nx-font-display, "Microsoft YaHei UI", sans-serif);
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.wave-studio-title p {
+  margin: 0;
+  color: var(--nx-ink-3, #8a958c);
+  font-size: 12px;
+}
+
+.wave-capsule-group {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  padding: 4px;
+  border: 1px solid rgba(36, 48, 40, 0.12);
+  border-radius: 999px;
+  background: rgba(36, 48, 40, 0.04);
+}
+
+.wave-capsule {
+  padding: 5px 13px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--nx-ink-2, #55635a);
+  font-family: var(--nx-font-num, "Cascadia Mono", ui-monospace, monospace);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 160ms ease, color 160ms ease, border-color 160ms ease;
+}
+
+.wave-capsule:hover {
+  color: var(--nx-ink, #243028);
+  background: rgba(36, 48, 40, 0.06);
+}
+
+.wave-capsule[data-active="true"] {
+  border-color: #12211c;
+  background: #12211c;
+  color: var(--nx-glow, #7ef3e8);
+}
+
+.wave-capsule:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.wave-detection-hint {
+  font-size: 12px;
+  color: var(--nx-ink-3, #8a958c);
+}
+
+.wave-detection-hint[data-tone="warn"] {
+  color: #a3562c;
+}
+
+.wave-studio-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: stretch;
+}
+
+.wave-dropzone {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 104px;
+  padding: 14px 16px;
+  border: 1px dashed rgba(36, 48, 40, 0.26);
+  border-radius: var(--nx-radius, 16px);
+  background: rgba(29, 184, 201, 0.04);
+  cursor: pointer;
+  transition: border-color 160ms ease, background 160ms ease;
+}
+
+.wave-dropzone:hover,
+.wave-dropzone[data-dragging="true"] {
+  border-color: var(--nx-cyan, #1db8c9);
+  background: rgba(29, 184, 201, 0.09);
+}
+
+.wave-dropzone-lead {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.wave-dropzone-hint {
+  font-size: 12px;
+  color: var(--nx-ink-3, #8a958c);
+}
+
+.wave-file-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wave-file-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(36, 48, 40, 0.07);
+  font-family: var(--nx-font-num, "Cascadia Mono", ui-monospace, monospace);
+  font-size: 11px;
+}
+
+.wave-file-item[data-kind="all"] {
+  background: rgba(29, 184, 201, 0.14);
+}
+
+.wave-file-item[data-kind="cfg"] {
+  background: rgba(255, 195, 77, 0.2);
+}
+
+.wave-file-item[data-kind="dat"] {
+  background: rgba(126, 243, 232, 0.2);
+}
+
+.wave-file-item[data-kind="other"] {
+  background: rgba(232, 93, 58, 0.14);
+}
+
+.wave-studio-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  justify-content: center;
+  min-width: 168px;
+}
+
+.wave-btn {
+  padding: 8px 14px;
+  border: 1px solid rgba(36, 48, 40, 0.18);
+  border-radius: var(--nx-radius-sm, 10px);
+  background: var(--nx-surface, #fffdf7);
+  color: var(--nx-ink, #243028);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 160ms ease, background 160ms ease, transform 120ms ease;
+}
+
+.wave-btn:hover:not(:disabled) {
+  border-color: rgba(36, 48, 40, 0.4);
+  background: rgba(36, 48, 40, 0.05);
+}
+
+.wave-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.wave-btn.primary {
+  border-color: #12211c;
+  background: #12211c;
+  color: var(--nx-glow, #7ef3e8);
+}
+
+.wave-btn.primary:hover:not(:disabled) {
+  background: #1b2f28;
+}
+
+.wave-btn.ghost {
+  border-color: transparent;
+  background: transparent;
+  color: var(--nx-ink-2, #55635a);
+}
+
+.wave-studio-status {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: var(--nx-radius-sm, 10px);
+  background: rgba(36, 48, 40, 0.05);
+  font-size: 12.5px;
+}
+
+.wave-studio-status[data-tone="error"] {
+  background: rgba(232, 93, 58, 0.1);
+  border: 1px solid rgba(232, 93, 58, 0.32);
+  color: #8c3a22;
+}
+
+.wave-studio-status[data-tone="success"] {
+  background: rgba(123, 212, 143, 0.12);
+  border: 1px solid rgba(123, 212, 143, 0.36);
+}
+
+.wave-status-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.wave-status-head strong {
+  font-weight: 600;
+}
+
+.wave-status-meta {
+  font-family: var(--nx-font-num, "Cascadia Mono", ui-monospace, monospace);
+  font-size: 11px;
+  color: var(--nx-ink-3, #8a958c);
+}
+
+.wave-progress {
+  position: relative;
+  height: 5px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(36, 48, 40, 0.12);
+}
+
+.wave-progress > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--nx-cyan, #1db8c9), var(--nx-glow, #7ef3e8));
+  transition: width 220ms ease;
+}
+
+/* ---------- 工作台工具栏 ---------- */
+
+.wave-workbench {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.wave-workbench-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  align-items: center;
+  padding: 8px 10px;
+  border: 1px solid rgba(36, 48, 40, 0.12);
+  border-radius: var(--nx-radius, 16px);
+  background: rgba(36, 48, 40, 0.035);
+}
+
+.wave-bar-group {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.wave-bar-label {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--nx-ink-3, #8a958c);
+}
+
+.wave-param {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 12px;
+  color: var(--nx-ink-2, #55635a);
+}
+
+.wave-param select {
+  padding: 4px 8px;
+  border: 1px solid rgba(36, 48, 40, 0.2);
+  border-radius: 8px;
+  background: var(--nx-surface, #fffdf7);
+  color: inherit;
+  font-family: var(--nx-font-num, "Cascadia Mono", ui-monospace, monospace);
+  font-size: 12px;
+}
+
+.wave-bar-spacer {
+  flex: 1 1 auto;
+}
+
+/* ---------- 波形画布 ---------- */
+
+.wave-plot-shell {
+  position: relative;
+  border: 1px solid rgba(18, 33, 28, 0.9);
+  border-radius: var(--nx-radius, 16px);
+  background: #12211c;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+}
+
+.wave-plot-canvas {
+  display: block;
+  width: 100%;
+  height: 360px;
+  cursor: crosshair;
+}
+
+.wave-plot-shell[data-drag="pan"] .wave-plot-canvas {
+  cursor: grabbing;
+}
+
+.wave-plot-shell[data-drag="box"] .wave-plot-canvas {
+  cursor: zoom-in;
+}
+
+.wave-plot-empty {
+  display: flex;
+  min-height: 200px;
+  align-items: center;
+  justify-content: center;
+  color: rgba(234, 247, 244, 0.6);
+  font-size: 13px;
+}
+
+.wave-hover-card {
+  position: absolute;
+  z-index: 3;
+  min-width: 168px;
+  padding: 8px 10px;
+  border: 1px solid rgba(126, 243, 232, 0.28);
+  border-radius: 10px;
+  background: rgba(10, 26, 22, 0.94);
+  color: #eaf7f4;
+  font-family: var(--nx-font-num, "Cascadia Mono", ui-monospace, monospace);
+  font-size: 11.5px;
+  line-height: 1.55;
+  pointer-events: none;
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.38);
+}
+
+.wave-hover-card dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 1px 10px;
+  margin: 0;
+}
+
+.wave-hover-card dt {
+  color: rgba(234, 247, 244, 0.56);
+}
+
+.wave-hover-card dd {
+  margin: 0;
+  text-align: right;
+}
+
+.wave-hover-card .wave-hover-title {
+  margin: 0 0 4px;
+  color: var(--nx-glow, #7ef3e8);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+}
+
+.wave-stats {
+  position: absolute;
+  right: 12px;
+  bottom: 34px;
+  z-index: 2;
+  padding: 4px 10px;
+  border: 1px solid rgba(126, 243, 232, 0.16);
+  border-radius: 999px;
+  background: rgba(6, 18, 15, 0.78);
+  color: rgba(234, 247, 244, 0.78);
+  font-family: var(--nx-font-num, "Cascadia Mono", ui-monospace, monospace);
+  font-size: 11.5px;
+  letter-spacing: 0.01em;
+  pointer-events: none;
+  backdrop-filter: blur(6px);
+}
+
+.wave-stats b {
+  color: #eaf7f4;
+  font-weight: 500;
+}
+
+.wave-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  padding: 0 4px;
+  font-size: 11.5px;
+  color: var(--nx-ink-2, #55635a);
+}
+
+.wave-legend-item {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.wave-legend-dot {
+  width: 14px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--nx-cyan, #1db8c9);
+}
+
+.wave-legend-dot[data-phase="A"] {
+  background: #1db8c9;
+}
+
+.wave-legend-dot[data-phase="B"] {
+  background: #ffc34d;
+}
+
+.wave-legend-dot[data-phase="C"] {
+  background: #e85d3a;
+}
+
+.wave-legend-dot[data-phase="detail"] {
+  background: repeating-linear-gradient(90deg, #7ef3e8 0 3px, transparent 3px 6px);
+}
+
+.wave-legend-dot[data-phase="fault"] {
+  background: linear-gradient(90deg, transparent 0 45%, #e85d3a 45% 55%, transparent 55%);
+}
+
+.wave-legend-meta {
+  margin-left: auto;
+  color: var(--nx-ink-3, #8a958c);
+}
+
+.wave-note {
+  margin: 0;
+  padding: 7px 10px;
+  border-radius: 10px;
+  background: rgba(255, 195, 77, 0.14);
+  color: #7c5a12;
+  font-size: 12px;
+}
+
+/* ---------- 页面里的旧版面板收起区 ---------- */
+
+.wave-import-legacy {
+  margin-top: 16px;
+  border: 1px solid rgba(36, 48, 40, 0.12);
+  border-radius: var(--nx-radius, 16px);
+  background: rgba(36, 48, 40, 0.03);
+  padding: 10px 14px;
+}
+
+.wave-import-legacy > summary {
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--nx-ink-2, #55635a);
+}
+
+.wave-import-legacy[open] > summary {
+  margin-bottom: 10px;
+}
+
+/* ---------- 深色主题 ---------- */
+
+body.dark .wave-studio {
+  border-color: rgba(255, 255, 255, 0.12);
+  background: #16211d;
+  color: #e7efea;
+}
+
+body.dark .wave-studio-title p,
+body.dark .wave-detection-hint,
+body.dark .wave-dropzone-hint,
+body.dark .wave-status-meta,
+body.dark .wave-legend-meta {
+  color: rgba(231, 239, 234, 0.55);
+}
+
+body.dark .wave-capsule-group,
+body.dark .wave-workbench-bar {
+  border-color: rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+body.dark .wave-capsule {
+  color: rgba(231, 239, 234, 0.72);
+}
+
+body.dark .wave-capsule[data-active="true"] {
+  border-color: var(--nx-glow, #7ef3e8);
+  background: #0c1713;
+}
+
+body.dark .wave-btn {
+  border-color: rgba(255, 255, 255, 0.2);
+  background: transparent;
+  color: #e7efea;
+}
+
+body.dark .wave-btn.primary {
+  border-color: var(--nx-glow, #7ef3e8);
+  background: var(--nx-glow, #7ef3e8);
+  color: #0c1713;
+}
+
+body.dark .wave-param select {
+  border-color: rgba(255, 255, 255, 0.2);
+  background: #16211d;
+  color: #e7efea;
+}
+
+body.dark .wave-dropzone {
+  border-color: rgba(255, 255, 255, 0.22);
+  background: rgba(29, 184, 201, 0.06);
+}
+
+body.dark .wave-file-item {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+body.dark .wave-studio-status {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+body.dark .wave-import-legacy {
+  border-color: rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+body.dark .wave-import-legacy > summary {
+  color: rgba(231, 239, 234, 0.7);
+}
+
+@media (max-width: 860px) {
+  .wave-studio-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .wave-studio-actions {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .wave-plot-canvas {
+    height: 280px;
+  }
+}
+
+/* ===== 主题对齐 + 可读性（类名保持不变，供 WaveImportStudio 复用） ===== */
+.wave-studio { border-color: var(--nx-line); border-radius: var(--nx-radius-lg); background: var(--nx-surface); color: var(--nx-ink); }
+.wave-studio::before { height: 2px; background: linear-gradient(90deg, var(--nx-brand-2), var(--nx-cyan) 62%, var(--nx-gold)); }
+.wave-studio-title h2 { font-size: 20px; color: var(--nx-ink); }
+.wave-studio-title p { font-size: 12.5px; color: var(--nx-ink-3); }
+.wave-capsule-group { border-color: var(--nx-line); background: var(--nx-surface-2); }
+.wave-capsule { font-size: 13px; }
+.wave-capsule[data-active="true"] { border-color: var(--nx-brand-2); background: var(--nx-brand-soft); color: var(--nx-brand); }
+.wave-dropzone { border-color: var(--nx-line-strong); background: var(--nx-surface-2); }
+.wave-dropzone:hover, .wave-dropzone[data-dragging="true"] { border-color: var(--nx-brand-2); background: var(--nx-brand-soft); }
+.wave-dropzone-lead { font-size: 14px; font-weight: 600; }
+.wave-dropzone-hint, .wave-detection-hint, .wave-status-meta, .wave-note, .wave-bar-label { font-size: 12.5px; color: var(--nx-ink-3); line-height: 1.65; }
+.wave-detection-hint[data-tone="warn"] { color: #8A5A06; }
+.wave-file-item { font-size: 12px; background: var(--nx-surface-2); color: var(--nx-ink-2); }
+.wave-param select { font-size: 13px; }
+.wave-stats { color: var(--nx-ink-2); }
+.wave-stats b { font-size: 15px; color: var(--nx-ink); }
+.wave-plot-empty { font-size: 13px; color: var(--nx-ink-3); }
+.wave-import-legacy { border-color: var(--nx-line); }
+.wave-import-legacy > summary { font-size: 13px; color: var(--nx-ink-2); }
+body.dark .wave-studio { background: var(--nx-surface); border-color: var(--nx-line); }
+body.dark .wave-dropzone, body.dark .wave-file-item, body.dark .wave-capsule-group { background: var(--nx-surface-2); }
+
+/* 按钮：主操作实底品牌蓝 + 白字，次操作描边，禁用仍可辨认 */
+.wave-btn { border-color: var(--nx-line-strong); border-radius: var(--nx-radius-sm); background: var(--nx-surface); color: var(--nx-ink); font-size: 13px; }
+.wave-btn:hover:not(:disabled) { border-color: var(--nx-brand-2); background: var(--nx-brand-soft); }
+.wave-btn.primary { border-color: var(--nx-cta-bg); background: var(--nx-cta-bg); color: var(--nx-cta-ink); }
+.wave-btn.primary:hover:not(:disabled) { background: var(--nx-brand); }
+.wave-btn.ghost { color: var(--nx-ink-2); }
+.wave-btn:disabled { opacity: .55; }
+body.dark .wave-btn.primary { border-color: var(--nx-cta-bg); background: var(--nx-cta-bg); color: var(--nx-cta-ink); }
+
+/* ===== 可读性补充：禁用态仍可辨认；深色档覆盖早期墨绿仪器配色（同名类，不增删类名） ===== */
+.wave-btn:disabled, .wave-btn.primary:disabled { opacity: 1; border-color: var(--nx-line); background: var(--nx-surface-2); color: var(--nx-ink-3); }
+
+body.dark .wave-studio { border-color: var(--nx-line); background: var(--nx-surface); color: var(--nx-ink); }
+body.dark .wave-studio-title h2 { color: var(--nx-ink); }
+body.dark .wave-studio-title p,
+body.dark .wave-detection-hint,
+body.dark .wave-dropzone-hint,
+body.dark .wave-status-meta,
+body.dark .wave-legend-meta { color: var(--nx-ink-3); font-size: 12.5px; }
+body.dark .wave-capsule-group,
+body.dark .wave-workbench-bar { border-color: var(--nx-line); background: var(--nx-surface-2); }
+body.dark .wave-capsule { color: var(--nx-ink-2); }
+body.dark .wave-capsule[data-active="true"] { border-color: var(--nx-brand-2); background: var(--nx-brand-soft); color: var(--nx-ink); }
+body.dark .wave-btn { border-color: var(--nx-line-strong); background: var(--nx-surface); color: var(--nx-ink); }
+body.dark .wave-btn.primary { border-color: var(--nx-cta-bg); background: var(--nx-cta-bg); color: var(--nx-cta-ink); }
+body.dark .wave-btn:disabled, body.dark .wave-btn.primary:disabled { background: var(--nx-surface-2); color: var(--nx-ink-3); border-color: var(--nx-line); }
+body.dark .wave-param select { border-color: var(--nx-line); background: var(--nx-surface-2); color: var(--nx-ink); }
+body.dark .wave-dropzone { border-color: var(--nx-line-strong); background: var(--nx-surface-2); }
+body.dark .wave-file-item { background: var(--nx-surface-2); color: var(--nx-ink-2); }
+body.dark .wave-import-legacy { border-color: var(--nx-line); }
+body.dark .wave-plot-empty, body.dark .wave-note { color: var(--nx-ink-3); }
+body.dark .wave-stats { color: var(--nx-ink-2); }
+body.dark .wave-stats b { color: var(--nx-ink); }
+
+
+

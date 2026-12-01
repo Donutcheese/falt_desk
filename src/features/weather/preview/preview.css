@@ -1,0 +1,210 @@
+@font-face {
+  font-family: "Smiley Sans";
+  src: url("/assets/fonts/smiley-sans-oblique.woff2") format("woff2");
+  font-display: swap;
+}
+
+:root {
+  --nx-bg: #f4f0e6;
+  --nx-surface: #fffdf7;
+  --nx-surface-2: #f8f3e7;
+  --nx-line: #e2d9c6;
+  --nx-ink: #243028;
+  --nx-ink-2: #55635a;
+  --nx-ink-3: #8a958c;
+  --nx-steel: #2e8bc7;
+  --nx-gold: #ffc34d;
+  --nx-gold-deep: #d4a017;
+  --nx-cyan: #1db8c9;
+  --nx-fault: #e85d3a;
+  --nx-sage: #7bd48f;
+  --nx-radius-sm: 10px;
+  --nx-radius: 16px;
+  --nx-radius-lg: 22px;
+  --nx-shadow: 0 10px 24px rgba(58, 74, 82, 0.1);
+  --nx-shadow-float: 0 18px 40px rgba(58, 74, 82, 0.16);
+  --nx-font-display: "Smiley Sans", "Microsoft YaHei UI", sans-serif;
+  --nx-font-body: "Microsoft YaHei UI", "Microsoft YaHei", system-ui, sans-serif;
+  --nx-font-num: "Smiley Sans", "Microsoft YaHei UI", sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  background: var(--nx-bg);
+  color: var(--nx-ink);
+  font-family: var(--nx-font-body);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.preview {
+  min-height: 100vh;
+  padding: 48px 64px 56px;
+}
+
+.preview__head {
+  margin-bottom: 30px;
+}
+
+.preview__eyebrow {
+  margin: 0 0 6px;
+  font-family: var(--nx-font-body);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  color: var(--nx-ink-3);
+}
+
+.preview__title {
+  margin: 0 0 8px;
+  font-family: var(--nx-font-display);
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.preview__sub {
+  margin: 0;
+  max-width: 720px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--nx-ink-2);
+}
+
+/* ---------------- 天气卡视图 ---------------- */
+
+.preview--cards .preview__grid {
+  display: grid;
+  grid-template-columns: repeat(4, 286px);
+  gap: 26px 30px;
+}
+
+.preview__cell {
+  margin: 0;
+  min-width: 0;
+}
+
+.preview__caption {
+  margin-top: 9px;
+  padding-left: 2px;
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  color: var(--nx-ink-3);
+}
+
+/* ---------------- 氛围层视图 ---------------- */
+
+.preview__overlay-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+}
+
+.preview__tile {
+  position: relative;
+  margin: 0;
+  height: 282px;
+  overflow: hidden;
+  border: 1px solid var(--nx-line);
+  border-radius: var(--nx-radius-lg);
+  box-shadow: var(--nx-shadow);
+  background: #eaf0e8;
+}
+
+.preview__tile-map {
+  position: absolute;
+  inset: 0;
+  background-color: #e9f0e8;
+  background-image: radial-gradient(ellipse 62% 52% at 32% 32%, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0) 72%),
+    linear-gradient(rgba(58, 107, 140, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(58, 107, 140, 0.07) 1px, transparent 1px),
+    linear-gradient(160deg, #eff4ec 0%, #dce8e0 68%, #d2e1db 100%);
+  background-size: auto, 28px 28px, 28px 28px, auto;
+}
+
+/* 模拟地图底部控制条占位（对应 --nx-bottom-bar: 40px）。 */
+.preview__tile::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 40px;
+  background: rgba(36, 48, 40, 0.07);
+  border-top: 1px solid rgba(58, 107, 140, 0.12);
+  z-index: 2;
+  pointer-events: none;
+}
+
+.preview__tile-caption {
+  position: absolute;
+  left: 13px;
+  bottom: 48px;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 10px;
+  border: 1px solid var(--nx-line);
+  border-radius: var(--nx-radius-sm);
+  background: rgba(255, 253, 247, 0.86);
+  box-shadow: 0 6px 16px rgba(58, 74, 82, 0.08);
+  backdrop-filter: blur(8px) saturate(1.1);
+  -webkit-backdrop-filter: blur(8px) saturate(1.1);
+  pointer-events: none;
+}
+
+.preview__tile-caption strong {
+  font-family: var(--nx-font-display);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--nx-ink);
+}
+
+.preview__tile-caption span {
+  font-size: 10px;
+  color: var(--nx-ink-3);
+}
+
+.preview__tile--note {
+  display: flex;
+  align-items: center;
+  border-style: dashed;
+  background: var(--nx-surface-2);
+  box-shadow: none;
+}
+
+.preview__tile--note::after {
+  display: none;
+}
+
+.preview__note {
+  padding: 22px 24px;
+}
+
+.preview__note strong {
+  display: block;
+  margin-bottom: 8px;
+  font-family: var(--nx-font-display);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.preview__note p {
+  margin: 0 0 8px;
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--nx-ink-2);
+}
+
+.preview__note p:last-child {
+  margin-bottom: 0;
+  color: var(--nx-ink-3);
+}

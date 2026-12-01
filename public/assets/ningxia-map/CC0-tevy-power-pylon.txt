@@ -1,0 +1,5 @@
+power-pylon-v2-lod1.glb
+作者：tevy
+许可：CC0 1.0（公共领域）
+来源：https://tevy.dev/models/power-pylon
+说明：加载时移除自带 60 m 档距导线，仅保留铁塔本体。

@@ -1,0 +1,792 @@
+{
+ "style": "tech-cartoon（科技卡通）",
+ "coordinate": "glTF 标准：Y 轴向上，单位与地形 glb 一致",
+ "anchorConvention": "每个资产底面中心在原点；前端 clone 后直接把 y 设到地形高度即可",
+ "terrainReference": {
+  "file": "3d/v2/ningxia_terrain_v2.glb",
+  "bounds": [
+   [
+    -47.019,
+    0.072,
+    -72.6317
+   ],
+   [
+    47.02,
+    3.5492,
+    72.6264
+   ]
+  ],
+  "note": "前端 MAP_THEME.heightExaggeration = 6，Y 向再放大，资产高度按未放大尺度建模"
+ },
+ "palette": {
+  "enamel": "#F7F4EC",
+  "white": "#FFFDF6",
+  "steel": "#2E8BC7",
+  "steel_dark": "#1A547A",
+  "roof": "#3A7498",
+  "glass": "#20445C",
+  "glow": "#7EF3E8",
+  "gold": "#FFC34D",
+  "cyan": "#1DB8C9",
+  "concrete": "#F5F2EB",
+  "concrete_dark": "#D6CEBF",
+  "ink": "#243028",
+  "accent": "#E85D3A"
+ },
+ "materials": {
+  "TC/Enamel": {
+   "baseColor": "#F7F4EC",
+   "metallic": 0.02,
+   "roughness": 0.72,
+   "emissive": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "TC/White": {
+   "baseColor": "#FFFDF6",
+   "metallic": 0.0,
+   "roughness": 0.62,
+   "emissive": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "TC/Steel": {
+   "baseColor": "#2E8BC7",
+   "metallic": 0.18,
+   "roughness": 0.46,
+   "emissive": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "TC/SteelDark": {
+   "baseColor": "#1A547A",
+   "metallic": 0.22,
+   "roughness": 0.52,
+   "emissive": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "TC/Roof": {
+   "baseColor": "#3A7498",
+   "metallic": 0.1,
+   "roughness": 0.58,
+   "emissive": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "TC/Glass": {
+   "baseColor": "#20445C",
+   "metallic": 0.55,
+   "roughness": 0.16,
+   "emissive": [
+    0.063,
+    0.269,
+    0.242
+   ]
+  },
+  "TC/Glow": {
+   "baseColor": "#7EF3E8",
+   "metallic": 0.0,
+   "roughness": 0.35,
+   "emissive": [
+    0.209,
+    0.896,
+    0.807
+   ]
+  },
+  "TC/Gold": {
+   "baseColor": "#FFC34D",
+   "metallic": 0.3,
+   "roughness": 0.35,
+   "emissive": [
+    0.45,
+    0.246,
+    0.033
+   ]
+  },
+  "TC/Cyan": {
+   "baseColor": "#1DB8C9",
+   "metallic": 0.1,
+   "roughness": 0.3,
+   "emissive": [
+    0.01,
+    0.407,
+    0.496
+   ]
+  },
+  "TC/Concrete": {
+   "baseColor": "#F5F2EB",
+   "metallic": 0.0,
+   "roughness": 0.93,
+   "emissive": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "TC/ConcreteDark": {
+   "baseColor": "#D6CEBF",
+   "metallic": 0.0,
+   "roughness": 0.9,
+   "emissive": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "TC/Ink": {
+   "baseColor": "#243028",
+   "metallic": 0.05,
+   "roughness": 0.8,
+   "emissive": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "TC/Accent": {
+   "baseColor": "#E85D3A",
+   "metallic": 0.02,
+   "roughness": 0.55,
+   "emissive": [
+    0.565,
+    0.077,
+    0.03
+   ]
+  }
+ },
+ "assets": [
+  {
+   "id": "substation_750kv",
+   "file": "substation_750kv.glb",
+   "bounds": [
+    [
+     -1.95,
+     0.0,
+     -1.35
+    ],
+    [
+     1.95,
+     1.345,
+     1.35
+    ]
+   ],
+   "size": [
+    3.9,
+    1.345,
+    2.7
+   ],
+   "anchor": "ground-center（底面中心在原点，Y 向上）",
+   "triangles": 11116,
+   "vertices": 6262,
+   "materials": [
+    "TC/Concrete",
+    "TC/ConcreteDark",
+    "TC/Cyan",
+    "TC/Enamel",
+    "TC/Glass",
+    "TC/Glow",
+    "TC/Gold",
+    "TC/Roof",
+    "TC/Steel",
+    "TC/SteelDark",
+    "TC/White"
+   ],
+   "doubleSided": false,
+   "usage": "750kV 变电站主站；替代原写实 glb + 程序化盒子混搭",
+   "bytes": 293492
+  },
+  {
+   "id": "substation_compact",
+   "file": "substation_compact.glb",
+   "bounds": [
+    [
+     -1.25,
+     0.0,
+     -0.9
+    ],
+    [
+     1.25,
+     0.975,
+     0.9
+    ]
+   ],
+   "size": [
+    2.5,
+    0.975,
+    1.8
+   ],
+   "anchor": "ground-center（底面中心在原点，Y 向上）",
+   "triangles": 6296,
+   "vertices": 3552,
+   "materials": [
+    "TC/Concrete",
+    "TC/ConcreteDark",
+    "TC/Cyan",
+    "TC/Enamel",
+    "TC/Glass",
+    "TC/Glow",
+    "TC/Gold",
+    "TC/Roof",
+    "TC/Steel",
+    "TC/SteelDark",
+    "TC/White"
+   ],
+   "doubleSided": false,
+   "usage": "紧凑站 / 末端站",
+   "bytes": 169832
+  },
+  {
+   "id": "power_plant",
+   "file": "power_plant.glb",
+   "bounds": [
+    [
+     -2.15,
+     0.0,
+     -1.55
+    ],
+    [
+     2.15,
+     2.3175,
+     1.55
+    ]
+   ],
+   "size": [
+    4.3,
+    2.3175,
+    3.1
+   ],
+   "anchor": "ground-center（底面中心在原点，Y 向上）",
+   "triangles": 14480,
+   "vertices": 8005,
+   "materials": [
+    "TC/Concrete",
+    "TC/ConcreteDark",
+    "TC/Cyan",
+    "TC/Enamel",
+    "TC/Glass",
+    "TC/Glow",
+    "TC/Gold",
+    "TC/Roof",
+    "TC/Steel",
+    "TC/SteelDark",
+    "TC/White"
+   ],
+   "doubleSided": false,
+   "usage": "火电厂（含冷却塔、烟囱、升压站）",
+   "bytes": 378204
+  },
+  {
+   "id": "pylon_span",
+   "file": "pylon_span.glb",
+   "bounds": [
+    [
+     -1.2048,
+     -0.0053,
+     -0.425
+    ],
+    [
+     1.2048,
+     2.25,
+     0.425
+    ]
+   ],
+   "size": [
+    2.4096,
+    2.2553,
+    0.85
+   ],
+   "anchor": "ground-center（底面中心在原点，Y 向上）",
+   "triangles": 2776,
+   "vertices": 1630,
+   "materials": [
+    "TC/ConcreteDark",
+    "TC/Gold",
+    "TC/Steel",
+    "TC/White"
+   ],
+   "doubleSided": false,
+   "usage": "输电塔 + 半档导线；按 2.4 间距平铺形成连续走廊",
+   "bytes": 76984
+  },
+  {
+   "id": "pylon",
+   "file": "pylon.glb",
+   "bounds": [
+    [
+     -0.66,
+     -0.0053,
+     -0.425
+    ],
+    [
+     0.66,
+     2.25,
+     0.425
+    ]
+   ],
+   "size": [
+    1.32,
+    2.2553,
+    0.85
+   ],
+   "anchor": "ground-center（底面中心在原点，Y 向上）",
+   "triangles": 1496,
+   "vertices": 862,
+   "materials": [
+    "TC/ConcreteDark",
+    "TC/Gold",
+    "TC/Steel",
+    "TC/White"
+   ],
+   "doubleSided": false,
+   "usage": "单基输电塔（无导线）",
+   "bytes": 43124
+  },
+  {
+   "id": "pylon_small",
+   "file": "pylon_small.glb",
+   "bounds": [
+    [
+     -0.66,
+     -0.0046,
+     -0.3375
+    ],
+    [
+     0.66,
+     2.25,
+     0.3375
+    ]
+   ],
+   "size": [
+    1.32,
+    2.2546,
+    0.675
+   ],
+   "anchor": "ground-center（底面中心在原点，Y 向上）",
+   "triangles": 1496,
+   "vertices": 862,
+   "materials": [
+    "TC/ConcreteDark",
+    "TC/Gold",
+    "TC/Steel",
+    "TC/White"
+   ],
+   "doubleSided": false,
+   "usage": "远景塔（等高、更细的简化型）",
+   "bytes": 43168
+  },
+  {
+   "id": "overhead_span",
+   "file": "overhead_span.glb",
+   "bounds": [
+    [
+     -1.225,
+     1.0462,
+     -0.32
+    ],
+    [
+     1.225,
+     1.325,
+     0.32
+    ]
+   ],
+   "size": [
+    2.45,
+    0.2788,
+    0.64
+   ],
+   "anchor": "ground-center（底面中心在原点，Y 向上）",
+   "triangles": 1664,
+   "vertices": 944,
+   "materials": [
+    "TC/Gold",
+    "TC/Steel"
+   ],
+   "doubleSided": false,
+   "usage": "一档架空线（长 2.4）",
+   "bytes": 45044
+  },
+  {
+   "id": "cable_trench",
+   "file": "cable_trench.glb",
+   "bounds": [
+    [
+     -0.5,
+     0.0,
+     -0.17
+    ],
+    [
+     0.5,
+     0.138,
+     0.17
+    ]
+   ],
+   "size": [
+    1.0,
+    0.138,
+    0.34
+   ],
+   "anchor": "ground-center（底面中心在原点，Y 向上）",
+   "triangles": 1656,
+   "vertices": 962,
+   "materials": [
+    "TC/Concrete",
+    "TC/ConcreteDark",
+    "TC/Cyan",
+    "TC/Enamel"
+   ],
+   "doubleSided": false,
+   "usage": "地缆沟单元（长 1.0），中央青色发光缝",
+   "bytes": 40324
+  },
+  {
+   "id": "cable_manhole",
+   "file": "cable_manhole.glb",
+   "bounds": [
+    [
+     -0.17,
+     0.0,
+     -0.17
+    ],
+    [
+     0.17,
+     0.088,
+     0.17
+    ]
+   ],
+   "size": [
+    0.34,
+    0.088,
+    0.34
+   ],
+   "anchor": "ground-center（底面中心在原点，Y 向上）",
+   "triangles": 792,
+   "vertices": 434,
+   "materials": [
+    "TC/ConcreteDark",
+    "TC/Cyan",
+    "TC/Glow",
+    "TC/Steel"
+   ],
+   "doubleSided": false,
+   "usage": "地缆工井 / 井盖",
+   "bytes": 24552
+  },
+  {
+   "id": "transformer_unit",
+   "file": "transformer_unit.glb",
+   "bounds": [
+    [
+     -0.36,
+     0.0,
+     -0.25
+    ],
+    [
+     0.36,
+     0.715,
+     0.25
+    ]
+   ],
+   "size": [
+    0.72,
+    0.715,
+    0.5
+   ],
+   "anchor": "ground-center（底面中心在原点，Y 向上）",
+   "triangles": 1944,
+   "vertices": 1070,
+   "materials": [
+    "TC/ConcreteDark",
+    "TC/Enamel",
+    "TC/Steel",
+    "TC/SteelDark",
+    "TC/White"
+   ],
+   "doubleSided": false,
+   "usage": "独立主变构件",
+   "bytes": 54544
+  },
+  {
+   "id": "gantry_unit",
+   "file": "gantry_unit.glb",
+   "bounds": [
+    [
+     -1.0545,
+     -0.0,
+     -0.0994
+    ],
+    [
+     1.0545,
+     1.137,
+     0.26
+    ]
+   ],
+   "size": [
+    2.109,
+    1.137,
+    0.3594
+   ],
+   "anchor": "ground-center（底面中心在原点，Y 向上）",
+   "triangles": 1228,
+   "vertices": 688,
+   "materials": [
+    "TC/ConcreteDark",
+    "TC/Glow",
+    "TC/Gold",
+    "TC/Steel",
+    "TC/White"
+   ],
+   "doubleSided": false,
+   "usage": "独立构架构件",
+   "bytes": 36972
+  },
+  {
+   "id": "hall_unit",
+   "file": "hall_unit.glb",
+   "bounds": [
+    [
+     -0.8,
+     0.0,
+     -0.525
+    ],
+    [
+     0.8,
+     0.97,
+     0.625
+    ]
+   ],
+   "size": [
+    1.6,
+    0.97,
+    1.15
+   ],
+   "anchor": "ground-center（底面中心在原点，Y 向上）",
+   "triangles": 1460,
+   "vertices": 832,
+   "materials": [
+    "TC/Cyan",
+    "TC/Enamel",
+    "TC/Glass",
+    "TC/Roof",
+    "TC/Steel",
+    "TC/SteelDark",
+    "TC/White"
+   ],
+   "doubleSided": false,
+   "usage": "厂区建筑构件（可替代 KayKit 建筑）",
+   "bytes": 45176
+  },
+  {
+   "id": "cooling_tower_unit",
+   "file": "cooling_tower_unit.glb",
+   "bounds": [
+    [
+     -0.53,
+     -0.0,
+     -0.53
+    ],
+    [
+     0.53,
+     1.9025,
+     0.53
+    ]
+   ],
+   "size": [
+    1.06,
+    1.9025,
+    1.06
+   ],
+   "anchor": "ground-center（底面中心在原点，Y 向上）",
+   "triangles": 1216,
+   "vertices": 634,
+   "materials": [
+    "TC/ConcreteDark",
+    "TC/Cyan",
+    "TC/Steel",
+    "TC/White"
+   ],
+   "doubleSided": true,
+   "usage": "独立冷却塔构件",
+   "bytes": 34452
+  },
+  {
+   "id": "chimney_unit",
+   "file": "chimney_unit.glb",
+   "bounds": [
+    [
+     -0.108,
+     0.0,
+     -0.1053
+    ],
+    [
+     0.108,
+     2.4175,
+     0.1053
+    ]
+   ],
+   "size": [
+    0.216,
+    2.4175,
+    0.2106
+   ],
+   "anchor": "ground-center（底面中心在原点，Y 向上）",
+   "triangles": 384,
+   "vertices": 198,
+   "materials": [
+    "TC/ConcreteDark",
+    "TC/Gold",
+    "TC/Steel",
+    "TC/White"
+   ],
+   "doubleSided": false,
+   "usage": "独立烟囱构件",
+   "bytes": 13064
+  },
+  {
+   "id": "marker_station",
+   "file": "marker_station.glb",
+   "bounds": [
+    [
+     -0.165,
+     -0.0,
+     -0.1465
+    ],
+    [
+     0.165,
+     0.564,
+     0.1465
+    ]
+   ],
+   "size": [
+    0.33,
+    0.564,
+    0.293
+   ],
+   "anchor": "ground-center（底面中心在原点，Y 向上）",
+   "triangles": 884,
+   "vertices": 474,
+   "materials": [
+    "TC/Cyan",
+    "TC/Enamel",
+    "TC/Glass",
+    "TC/Glow",
+    "TC/Roof",
+    "TC/Steel",
+    "TC/SteelDark",
+    "TC/White"
+   ],
+   "doubleSided": false,
+   "usage": "变电站 3D 图标（替代 billboard 圆柱）",
+   "bytes": 29868
+  },
+  {
+   "id": "marker_generator",
+   "file": "marker_generator.glb",
+   "bounds": [
+    [
+     -0.148,
+     -0.0,
+     -0.1465
+    ],
+    [
+     0.148,
+     0.69,
+     0.1465
+    ]
+   ],
+   "size": [
+    0.296,
+    0.69,
+    0.293
+   ],
+   "anchor": "ground-center（底面中心在原点，Y 向上）",
+   "triangles": 940,
+   "vertices": 496,
+   "materials": [
+    "TC/Cyan",
+    "TC/Enamel",
+    "TC/Gold",
+    "TC/Steel",
+    "TC/White"
+   ],
+   "doubleSided": false,
+   "usage": "电厂 3D 图标",
+   "bytes": 29024
+  },
+  {
+   "id": "marker_line",
+   "file": "marker_line.glb",
+   "bounds": [
+    [
+     -0.148,
+     -0.0,
+     -0.1465
+    ],
+    [
+     0.148,
+     0.47,
+     0.1465
+    ]
+   ],
+   "size": [
+    0.296,
+    0.47,
+    0.293
+   ],
+   "anchor": "ground-center（底面中心在原点，Y 向上）",
+   "triangles": 1228,
+   "vertices": 698,
+   "materials": [
+    "TC/Cyan",
+    "TC/Gold",
+    "TC/Steel"
+   ],
+   "doubleSided": false,
+   "usage": "线路 3D 图标",
+   "bytes": 35136
+  },
+  {
+   "id": "marker_fault",
+   "file": "marker_fault.glb",
+   "bounds": [
+    [
+     -0.17,
+     -0.0,
+     -0.17
+    ],
+    [
+     0.17,
+     0.65,
+     0.17
+    ]
+   ],
+   "size": [
+    0.34,
+    0.65,
+    0.34
+   ],
+   "anchor": "ground-center（底面中心在原点，Y 向上）",
+   "triangles": 332,
+   "vertices": 176,
+   "materials": [
+    "TC/Accent",
+    "TC/Ink",
+    "TC/White"
+   ],
+   "doubleSided": false,
+   "usage": "故障 3D 图标",
+   "bytes": 11828
+  }
+ ],
+ "kit": "tech-toon-kit.glb"
+}

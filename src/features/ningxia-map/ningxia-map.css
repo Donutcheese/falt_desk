@@ -1,0 +1,310 @@
+.home-overview.home-map-root {
+  position: relative;
+  display: block;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  padding-bottom: 0;
+  gap: 0;
+  overflow: hidden;
+}
+#content:has(.home-map-root) {
+  --nx-module-inset-x: 12px;
+  --nx-module-inset-top: 8px;
+  --nx-module-inset-bottom: 10px;
+  display: flex;
+  flex-direction: column;
+  padding: var(--nx-module-inset-top) var(--nx-module-inset-x) var(--nx-module-inset-bottom);
+  overflow: hidden;
+}
+.workspace:has(.home-map-root) {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  overflow: hidden;
+}
+@media (max-width: 760px) {
+  .shell:has(.home-map-root),
+  .shell.wide:has(.home-map-root) {
+    height: 100dvh;
+    min-height: 100dvh;
+    overflow: hidden;
+  }
+}
+
+.nx-stage {
+  --nx-bottom-bar: 40px;
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+}
+.nx-sky {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: var(--nx-bottom-bar);
+  /* 背景按主题变量走：深色主题是深空+青/品红光晕，浅色主题是暖沙+金色高光。
+     用 var() 兜底，ui-polish 换主题时这里自动跟随。 */
+  background:
+    radial-gradient(60% 52% at 22% 20%, var(--nx-sky-glow-a, rgba(124, 92, 255, .18)), transparent 62%),
+    radial-gradient(48% 44% at 82% 26%, var(--nx-sky-glow-b, rgba(34, 211, 238, .16)), transparent 64%),
+    radial-gradient(ellipse at 34% 62%, var(--nx-sky-glow-c, rgba(232, 193, 90, .14)), transparent 58%),
+    linear-gradient(165deg, var(--nx-bg-1, #faf8f4) 0%, var(--nx-bg-2, #f5f0e8) 52%, var(--nx-bg-3, #f3ecdf) 100%);
+  -webkit-mask-image:
+    linear-gradient(to right, transparent, #000 12px, #000 calc(100% - 12px), transparent),
+    linear-gradient(to top, transparent, #000 18px);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to right, transparent, #000 12px, #000 calc(100% - 12px), transparent),
+    linear-gradient(to top, transparent, #000 18px);
+  mask-composite: intersect;
+}
+/* 舞台暗角 + 顶部雾光：给三维地图一点纵深，不让它平铺在纯色底上。 */
+.nx-sky::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(120% 88% at 50% 44%, transparent 46%, var(--nx-sky-vignette, rgba(36, 48, 40, .10)) 100%),
+    linear-gradient(180deg, var(--nx-sky-haze, rgba(255, 255, 255, .22)) 0%, transparent 26%);
+}
+.nx-canvas {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  width: 100%;
+  height: calc(100% - var(--nx-bottom-bar));
+  display: block;
+  cursor: grab;
+  touch-action: none;
+  -webkit-mask-image:
+    linear-gradient(to right, transparent, #000 12px, #000 calc(100% - 12px), transparent),
+    linear-gradient(to top, transparent, #000 18px);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to right, transparent, #000 12px, #000 calc(100% - 12px), transparent),
+    linear-gradient(to top, transparent, #000 18px);
+  mask-composite: intersect;
+}
+.nx-canvas:active { cursor: grabbing; }
+.nx-hud { position: absolute; inset: 0; z-index: 6; pointer-events: none; }
+.nx-hud .nx-top,
+.nx-hud .nx-cards,
+.nx-hud .nx-sheet,
+.nx-stage .nx-controls,
+.nx-stage .nx-status { pointer-events: auto; }
+
+.nx-top { position: absolute; top: 12px; left: 12px; }
+.nx-menu { pointer-events: auto; }
+.nx-menu summary, .nx-close, .nx-controls button, .nx-status button {
+  background: rgba(255, 252, 248, .55);
+  color: #243028;
+  border: 1px solid rgba(255, 255, 255, .7);
+  border-radius: 10px;
+  box-shadow: 0 6px 16px rgba(50, 60, 55, .08);
+}
+.nx-menu[open] { display: flex; flex-direction: column; gap: 6px; min-width: 148px; }
+.nx-menu summary { list-style: none; cursor: pointer; padding: 8px 12px; }
+.nx-menu button { text-align: left; background: rgba(255, 252, 248, .72); color: #243028; }
+.nx-cards {
+  position: absolute;
+  top: 16px;
+  right: 12px;
+  width: 292px;
+  max-width: calc(100% - 24px);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow: visible;
+}
+.nx-widget {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 18px 20px 16px;
+  text-align: left;
+  color: #243028;
+  background: linear-gradient(145deg, rgba(247, 244, 236, .72), rgba(243, 236, 223, .58));
+  border: 1px solid rgba(58, 107, 140, .14);
+  border-radius: 14px;
+  box-shadow: 0 8px 22px rgba(58, 74, 82, .08);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(20px);
+  white-space: normal;
+}
+.nx-widget span, .nx-widget small { font-size: 14px; line-height: 1.45; color: #243028; }
+.nx-widget strong { font-size: 36px; line-height: 1.2; font-weight: 650; color: #1c2822; }
+/* 后续对象详情复用同一玻璃表面，放在右侧摘要之外的左下安全区。 */
+.nx-object-detail { position: absolute; left: 24px; bottom: 68px; width: min(380px, calc(100% - 350px)); max-height: 55%; overflow: auto; pointer-events: auto; }
+@supports not ((backdrop-filter: blur(16px)) or (-webkit-backdrop-filter: blur(16px))) {
+  .nx-widget { background: rgba(255, 252, 248, .9); }
+}
+.nx-card {
+  color: #243028;
+  background: linear-gradient(145deg, rgba(247, 244, 236, .68), rgba(243, 236, 223, .52));
+  border: 1px solid rgba(58, 107, 140, .14);
+  border-radius: 14px;
+  box-shadow: 0 8px 22px rgba(58, 74, 82, .08);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(20px);
+  padding: 12px;
+}
+.nx-controls {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 8px;
+  z-index: 4;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 6px;
+  padding: 3px 4px;
+  overflow: hidden;
+  pointer-events: auto;
+  border-radius: 10px;
+}
+.nx-controls span, .nx-admin-note, .nx-controls button {
+  color: #243028;
+  background: rgba(255, 252, 248, .88);
+  border-radius: 8px;
+  padding: 4px 6px;
+  font-size: 11px;
+  line-height: 1.25;
+  backdrop-filter: blur(16px);
+  white-space: nowrap;
+}
+.nx-admin-note {
+  flex: 1 1 8em;
+  min-width: 0;
+  max-width: 18em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.nx-controls button {
+  flex: 0 0 auto;
+  margin-left: auto;
+  cursor: pointer;
+  border: 1px solid rgba(255, 255, 255, .7);
+}
+.nx-legend {
+  display: inline-flex;
+  flex: 0 0 auto;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 6px 8px;
+  min-width: max-content;
+}
+.nx-legend-item,
+.nx-legend-note {
+  flex: 0 0 auto;
+  min-width: max-content;
+  overflow: visible;
+  text-overflow: clip;
+  max-width: none;
+}
+.nx-controls-reduced { font-size: 10px; padding: 3px 5px; flex: 0 0 auto; }
+@media (max-height: 940px) {
+  .nx-stage { --nx-bottom-bar: 42px; }
+  .nx-controls span, .nx-admin-note, .nx-controls button { font-size: 10px; padding: 3px 5px; }
+  .nx-admin-note { max-width: 11em; }
+}
+@media (max-width: 1100px) {
+  .nx-admin-note { max-width: 10em; }
+}
+.nx-legend-item::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 5px; border-radius: 999px; background: var(--swatch); vertical-align: middle; }
+.nx-legend-cable::before { border-radius: 2px; opacity: 0.85; }
+.nx-legend-note { font-size: 11px; color: #4a5a62; }
+.nx-status { position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%); width: min(320px, calc(100% - 32px)); z-index: 2; }
+.nx-status p { margin: 8px 0; }
+.nx-sheet {
+  position: absolute;
+  top: 62px;
+  right: 12px;
+  bottom: 12px;
+  width: min(980px, calc(100% - 24px));
+  overflow: auto;
+  padding: 12px;
+  border-radius: 16px;
+  background: rgba(255, 252, 248, .92);
+  color: #243028;
+  box-shadow: 0 10px 28px rgba(70, 78, 72, .12);
+}
+.nx-close { margin-bottom: 8px; }
+.nx-sheet .home-summary { min-width: 0; }
+@media (max-width: 1400px) {
+  .nx-cards { width: 240px; }
+  .nx-controls {
+    flex-wrap: wrap;
+    row-gap: 4px;
+  }
+  .nx-legend {
+    flex-wrap: wrap;
+    max-width: 100%;
+  }
+}
+.nx-float-layer { position: absolute; left: 0; right: 0; top: 0; bottom: var(--nx-bottom-bar); pointer-events: none; overflow: hidden; }
+.nx-float-layer .nx-float {
+  pointer-events: auto; width: 30px; height: 30px; padding: 0;
+  border: 1px solid rgba(255,255,255,.9); border-radius: 10px;
+  background: rgba(247, 244, 236, .94); color: #2e8bc7;
+  box-shadow: 0 3px 10px rgba(58, 74, 82, .12), inset 0 1px 0 #fff6e4;
+  text-shadow: none; cursor: pointer; font-family: inherit;
+}
+.nx-float-layer .nx-float-line {width:24px;height:24px;border-radius:50%;background:#FFC34D;color:#fff8ec;}
+.nx-float-layer .nx-float:hover::after, .nx-float-layer .nx-float:focus-visible::after {
+  content: attr(data-caption); position: absolute; left: 36px; top: 0;
+  padding: 6px 10px; border-radius: 8px; background: #f7fcff; color:#21566b;
+  font-size: 13px; white-space: nowrap; box-shadow: 0 3px 12px #244b5933;
+}
+.nx-corridor-list {display:flex;flex-direction:column;gap:6px;}
+.nx-corridor-list button {padding:8px 10px;text-align:left;background:#f3faf9;border:1px solid #d2e9e4;border-radius:8px;color:#245e69;cursor:pointer;}
+.nx-float-layer .nx-float {opacity:0;pointer-events:none;}
+.nx-float-layer .nx-float:focus-visible {opacity:1;}
+.nx-float {
+  position: absolute;
+  transform: translate(-50%, -120%);
+  color: #fff8ec;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  text-shadow: 0 1px 0 #3a4a52;
+  white-space: nowrap;
+}
+.nx-float-line { color: #1f6f86; text-shadow: 0 1px 0 #e7f7fb; }
+.nx-float-tower { color: #edf3f6; font-weight: 600; }
+.nx-detail {
+  position: absolute;
+  top: 16px;
+  right: 12px;
+  z-index: 2;
+  width: min(360px, calc(100% - 24px));
+  max-height: calc(100% - 32px);
+  overflow: auto;
+  pointer-events: auto;
+  padding: 16px 16px 14px;
+  border-radius: 16px;
+  color: #243028;
+  background: linear-gradient(145deg, rgba(247, 244, 236, .74), rgba(243, 236, 223, .56));
+  border: 1px solid rgba(58, 107, 140, .14);
+  box-shadow: 0 10px 28px rgba(58, 74, 82, .1);
+  backdrop-filter: blur(16px);
+}
+.nx-detail h2 { margin: 0 0 8px; font-size: 18px; }
+.nx-detail p { margin: 0 0 8px; font-size: 13px; line-height: 1.5; }
+.nx-detail-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.nx-detail-actions button, .nx-detail .nx-close {
+  background: rgba(255, 252, 248, .72);
+  color: #243028;
+  border: 1px solid rgba(255, 255, 255, .7);
+  border-radius: 10px;
+}

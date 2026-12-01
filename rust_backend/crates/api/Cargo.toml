@@ -1,0 +1,163 @@
+[package]
+name = "api"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "fault-platform-api"
+path = "src/main.rs"
+
+[features]
+default = []
+dev-static-tokens = []
+
+[[test]]
+name = "flow"
+path = "tests/flow.rs"
+required-features = ["dev-static-tokens"]
+
+[[test]]
+name = "s14_auth"
+path = "tests/s14_auth.rs"
+
+[[test]]
+name = "events_sse"
+path = "tests/events_sse.rs"
+
+[[test]]
+name = "health_summary"
+path = "tests/health_summary.rs"
+
+[[test]]
+name = "events_publishers"
+path = "tests/events_publishers.rs"
+
+[[test]]
+name = "diagnosis_contract"
+path = "tests/diagnosis_contract.rs"
+
+[[test]]
+name = "waves_filter_contract"
+path = "tests/waves_filter_contract.rs"
+
+[[test]]
+name = "events_retention"
+path = "tests/events_retention.rs"
+
+[dependencies]
+domain = { workspace = true }
+persistence = { workspace = true }
+application = { workspace = true }
+control_client = { path = "../control_client" }
+protocol-core = { workspace = true }
+algorithms = { workspace = true }
+waveform = { workspace = true }
+axum = { workspace = true }
+tokio = { workspace = true }
+futures-util = { version = "0.3", default-features = false, features = ["std"] }
+serde = { workspace = true }
+serde_json = { workspace = true }
+tower-http = { workspace = true }
+tower = { version = "0.5", features = ["util"] }
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true }
+uuid = { workspace = true }
+chrono = { workspace = true }
+flate2 = "1"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.52.0", features = [
+    "Win32_Foundation",
+    "Win32_Security",
+    "Win32_Security_Authorization",
+    "Win32_Storage_FileSystem",
+    "Win32_System_Console",
+    "Win32_System_Memory",
+    "Win32_System_ProcessStatus",
+    "Win32_System_Threading",
+] }
+
+[dev-dependencies]
+tempfile = "3"
+tower = { version = "0.5", features = ["util"] }
+http-body-util = "0.1"
+
+[[test]]
+name = "audit_contract"
+path = "tests/audit_contract.rs"
+
+[[test]]
+name = "reports_contract"
+path = "tests/reports_contract.rs"
+
+[[test]]
+name = "params_contract"
+path = "tests/params_contract.rs"
+
+[[test]]
+name = "packets_contract"
+path = "tests/packets_contract.rs"
+
+[[test]]
+name = "corrections_contract"
+path = "tests/corrections_contract.rs"
+[[test]]
+name = "ingest_quarantine_contract"
+path = "tests/ingest_quarantine_contract.rs"
+
+[[test]]
+name = "overload_contract"
+path = "tests/overload_contract.rs"
+
+[[test]]
+name = "audit_freeze_contract"
+path = "tests/audit_freeze_contract.rs"
+
+[[test]]
+name = "push_outbox_contract"
+path = "tests/push_outbox_contract.rs"
+
+[[test]]
+name = "towers_contract"
+path = "tests/towers_contract.rs"
+
+[[test]]
+name = "compute_batch_contract"
+path = "tests/compute_batch_contract.rs"
+
+[[test]]
+name = "fault_type_contract"
+path = "tests/fault_type_contract.rs"
+
+[[test]]
+name = "link_events_contract"
+path = "tests/link_events_contract.rs"
+
+[[test]]
+name = "retention_contract"
+path = "tests/retention_contract.rs"
+[[test]]
+name = "latency_contract"
+path = "tests/latency_contract.rs"
+
+[[test]]
+name = "waves_batch_contract"
+path = "tests/waves_batch_contract.rs"
+[[test]]
+name = "quarantine_resolve_contract"
+path = "tests/quarantine_resolve_contract.rs"
+
+[[test]]
+name = "cold_restore_contract"
+path = "tests/cold_restore_contract.rs"
+
+[[test]]
+name = "ha_status_contract"
+path = "tests/ha_status_contract.rs"
+
+[[test]]
+name = "simulated_wave_pipeline"
+path = "tests/simulated_wave_pipeline.rs"

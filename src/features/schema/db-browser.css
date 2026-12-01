@@ -1,0 +1,60 @@
+/* 数据浏览页（需求⑤）：实时库表卡片与筛选区。只补这一页需要的排版，不动全局表格样式。 */
+
+.db-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+  margin: 12px 0 16px;
+}
+
+.db-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: flex-start;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface, transparent);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.db-card.selected {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent) inset;
+}
+
+.db-card-title {
+  font-weight: 600;
+}
+
+.db-card-view {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.db-card strong {
+  font-size: 26px;
+  line-height: 1.1;
+}
+
+.db-card-note {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.db-filters {
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.db-unit {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.db-browser-tabs {
+  margin-bottom: 12px;
+}

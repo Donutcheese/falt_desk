@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 60" width="280" height="60" style="background: transparent;">
+  <defs>
+    <!-- 引入本地或内联得意黑字体声明（支持 Web / PySide6 WebEngine / NiceGUI） -->
+    <style>
+      .brand-title-cn {
+        font-family: "Smiley Sans", "得意黑", "Source Han Sans SC Heavy", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+        font-weight: 900;
+        font-size: 26px;
+        letter-spacing: 3.5px;
+        fill: currentColor;
+      }
+      .brand-sub-en {
+        font-family: "Inter", "SF Pro Display", "Segoe UI", sans-serif;
+        font-weight: 700;
+        font-size: 10px;
+        letter-spacing: 6.5px;
+        fill: #64748B;
+      }
+    </style>
+  </defs>
+
+  <!-- 左侧：分布式测距几何符号（44x44 视觉区块，与右侧文字视觉重心严格对齐） -->
+  <g transform="translate(4, 8)">
+    <!-- 四个分布式监测终端节点 -->
+    <rect x="2" y="4" width="7.5" height="7.5" rx="1.5" fill="currentColor" />
+    <rect x="34" y="4" width="7.5" height="7.5" rx="1.5" fill="currentColor" />
+    <rect x="2" y="32" width="7.5" height="7.5" rx="1.5" fill="currentColor" />
+    <rect x="34" y="32" width="7.5" height="7.5" rx="1.5" fill="currentColor" />
+
+    <!-- 分布式拓扑连接干线 -->
+    <rect x="13" y="6.8" width="12" height="2" rx="1" fill="#94A3B8" />
+    <rect x="16" y="34.8" width="14" height="2" rx="1" fill="#94A3B8" />
+    <rect x="4.8" y="15" width="2" height="13" rx="1" fill="#CBD5E1" />
+    <rect x="36.8" y="15" width="2" height="13" rx="1" fill="#CBD5E1" />
+
+    <!-- 双向暂态行波脉冲波头 -->
+    <path d="M 9.5 22 L 14 22 L 16.8 13 L 20 29" fill="none" stroke="#0052D4" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M 20 29 L 23.2 16 L 26 30.5 L 28.8 22 L 34 22" fill="none" stroke="#1677FF" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
+
+    <!-- 故障击穿精确锚点 -->
+    <circle cx="20" cy="29" r="3" fill="#FFFFFF" />
+    <circle cx="20" cy="29" r="1.7" fill="#0052D4" />
+  </g>
+
+  <!-- 右侧：大气现代标题组合 -->
+  <g transform="translate(60, 0)">
+    <!-- 主标题：中电普瑞（得意黑几何标题质感） -->
+    <text x="0" y="30" class="brand-title-cn">中电普瑞</text>
+
+    <!-- 底部科技蓝能量条 + CEPRI 英文标识（增强横向支撑力与现代工业秩序感） -->
+    <rect x="1" y="42" width="18" height="2.5" rx="1.25" fill="#0052D4" />
+    <text x="26" y="46.5" class="brand-sub-en">CEPRI</text>
+  </g>
+</svg>

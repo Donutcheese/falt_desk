@@ -1,0 +1,490 @@
+.ops-summary {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.ops-headline {
+  margin: 0;
+  font-weight: 600;
+}
+
+.ops-reconnect {
+  margin: 0;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--warn-soft, rgba(214, 158, 46, 0.16));
+  color: var(--warn-ink, #8a5a00);
+}
+
+.ops-refresh {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ops-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 12px;
+}
+
+.ops-card {
+  display: grid;
+  gap: 10px;
+  padding: 14px 16px;
+  border: 1px solid var(--line, rgba(15, 42, 60, 0.12));
+  border-radius: 12px;
+  background: var(--surface, #fff);
+}
+
+.ops-card.state-stopped,
+.ops-card.state-unknown {
+  border-color: var(--danger-line, rgba(190, 60, 60, 0.35));
+}
+
+.ops-card.state-start_pending,
+.ops-card.state-stop_pending,
+.ops-card.state-paused {
+  border-color: var(--warn-line, rgba(214, 158, 46, 0.45));
+}
+
+.ops-card-head {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: start;
+  gap: 8px;
+}
+
+.ops-card-head h3 {
+  margin: 0;
+  font-size: 15px;
+}
+
+.ops-service-name {
+  font-size: 12px;
+  opacity: 0.72;
+}
+
+.ops-state-label {
+  font-size: 12px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--chip, rgba(15, 42, 60, 0.06));
+  white-space: nowrap;
+}
+
+.ops-card-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 6px 12px;
+  margin: 0;
+}
+
+.ops-card-facts div {
+  display: grid;
+  gap: 2px;
+}
+
+.ops-card-facts dt {
+  font-size: 11px;
+  opacity: 0.62;
+}
+
+.ops-card-facts dd {
+  margin: 0;
+  font-size: 13px;
+}
+
+.ops-card-reason {
+  margin: 0;
+  font-size: 12px;
+  opacity: 0.78;
+}
+
+.ops-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ops-card-actions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ops-card-actions .ops-danger {
+  border-color: var(--danger-line, rgba(190, 60, 60, 0.45));
+  color: var(--danger-ink, #a33232);
+}
+
+.ops-notes {
+  margin-top: 16px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: var(--surface-muted, rgba(15, 42, 60, 0.03));
+}
+
+.ops-notes h4 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 6px;
+  font-size: 13px;
+}
+
+.ops-notes ul {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 4px;
+  font-size: 12px;
+  opacity: 0.85;
+}
+
+/* 远程接入（frp 隧道）只读诊断 */
+.ops-frp {
+  margin-top: 18px;
+  display: grid;
+  gap: 12px;
+}
+
+.ops-frp-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ops-frp-head h4 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+
+.ops-frp-head button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ops-frp-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 10px 18px;
+  margin: 0;
+}
+
+.ops-frp-facts dt {
+  color: var(--muted, #6b7280);
+  font-size: 12px;
+}
+
+.ops-frp-facts dt,
+.ops-frp-facts dd {
+  min-width: 0;
+}
+
+.ops-frp-facts dd {
+  margin: 2px 0 0;
+  /* 目录与日志路径是长串无空格文本，必须允许任意断行，否则会挤到相邻列 */
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.ops-frp-proxies {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.ops-frp-proxies th,
+.ops-frp-proxies td {
+  text-align: left;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--line, rgba(0, 0, 0, 0.08));
+}
+
+.ops-frp-log pre {
+  max-height: 220px;
+  overflow: auto;
+  padding: 10px 12px;
+  margin: 6px 0 0;
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.62);
+  color: #e2e8f0;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.ops-frp-blocker,
+.ops-frp-error {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(220, 38, 38, 0.35);
+  background: rgba(220, 38, 38, 0.08);
+}
+
+.ops-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ops-popup {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 9px;
+  border: 1px solid var(--line, #cbd5d8);
+  background: var(--surface, #ffffff);
+  color: var(--ink, #16323a);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.ops-popup:hover:not(:disabled) {
+  border-color: var(--accent, #1c7f8b);
+}
+
+.ops-popup:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.ops-samples {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 18px;
+  border-radius: 14px;
+  border: 1px solid rgba(23, 62, 58, 0.16);
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.ops-samples-table-wrap {
+  overflow-x: auto;
+}
+
+.ops-samples-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.ops-samples-table th,
+.ops-samples-table td {
+  text-align: left;
+  padding: 6px 10px;
+  border-bottom: 1px solid rgba(23, 62, 58, 0.1);
+  white-space: nowrap;
+}
+
+.ops-samples-table th {
+  font-weight: 600;
+  color: rgba(23, 62, 58, 0.72);
+}
+
+.ops-samples-table td[data-state="warn"] {
+  color: #9a6a00;
+}
+
+.ops-samples-table td[data-state="critical"] {
+  color: #a4262c;
+}
+
+.ops-alerts {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--surface-strong, #eef5f3);
+  border: 1px solid var(--line, #cbdad6);
+}
+
+.ops-alert-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ops-alert-item {
+  display: grid;
+  grid-template-columns: 72px minmax(120px, 160px) 1fr auto;
+  gap: 10px;
+  align-items: baseline;
+  padding: 8px 10px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.66);
+  border: 1px solid var(--line, #cbdad6);
+  font-size: 13px;
+}
+
+.ops-alert-item[data-state="warn"] {
+  border-color: #e0b84a;
+  background: rgba(255, 244, 214, 0.7);
+}
+
+.ops-alert-item[data-state="critical"] {
+  border-color: #d9656a;
+  background: rgba(252, 232, 232, 0.8);
+}
+
+.ops-alert-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+}
+
+.ops-alert-label {
+  font-weight: 600;
+}
+
+.ops-alert-detail {
+  color: var(--ink-soft, #43554f);
+}
+
+.ops-alert-metric {
+  font-size: 12px;
+  color: var(--ink-faint, #6f837c);
+}
+.ops-trends {
+  display: grid;
+  gap: 10px;
+  margin: 10px 0 12px;
+}
+
+.ops-trend {
+  overflow: hidden;
+  border: 1px solid var(--line, #cfd8dc);
+  border-radius: 10px;
+  padding: 8px 10px 6px;
+  background: rgba(255, 255, 255, 0.45);
+}
+
+.ops-trend[data-state="empty"] {
+  opacity: 0.85;
+}
+
+.ops-trend-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ops-trend-title {
+  font-weight: 600;
+}
+
+.ops-trend-scale {
+  font-size: 12px;
+  opacity: 0.72;
+}
+
+.ops-trend-svg {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: 120px;
+  overflow: visible;
+}
+
+.ops-trend-axis {
+  stroke: currentColor;
+  opacity: 0.18;
+  stroke-width: 1;
+}
+
+.ops-trend-tick {
+  font-size: 10px;
+  opacity: 0.6;
+  fill: currentColor;
+}
+
+.ops-trend-legend {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+}
+
+.ops-trend-legend li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+}
+
+.ops-trend-swatch {
+  width: 14px;
+  height: 3px;
+  border-radius: 2px;
+  display: inline-block;
+}
+
+/* 外部监控接入（轮 56）：静态说明区块，只用既有骨架样式 + 少量排版补充。 */
+.ops-observability-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 8px 20px;
+  margin: 8px 0 12px;
+}
+
+.ops-observability-facts > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+}
+
+.ops-observability-facts code {
+  font-size: 12px;
+  word-break: break-all;
+}
+
+.ops-observability-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 8px 20px;
+  margin: 6px 0 12px;
+}
+
+.ops-observability-metric-list {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 11.5px;
+  opacity: 0.85;
+}
+
+.ops-observability-command {
+  margin: 4px 0 12px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: color-mix(in srgb, currentColor 7%, transparent);
+  overflow-x: auto;
+  font-size: 12px;
+}
+
+.ops-observability-limits {
+  margin: 0 0 10px;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}

@@ -1,0 +1,3 @@
+transformer-box.glb — Grab3D Power Transformer — CC0 1.0 — https://grab3d.com/models/electronics/transformer-box/
+utility-cabinet.glb — Grab3D Utility Cabinet — CC0 1.0 — https://grab3d.com/models/city/utility-cabinet/
+manhole-cover.glb — Grab3D Manhole Cover — CC0 1.0 — https://grab3d.com/models/city/manhole-cover/

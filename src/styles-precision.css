@@ -1,0 +1,164 @@
+/* 连续色场与仪器面板：主题色 E8F0FC / 0D2247 / 165DFF / 0891B2 / 6366F1 / E11D48 */
+body { --primary: var(--nx-brand); --on-primary: #FFFFFF; --accent: var(--nx-brand); }
+#gradient-fallback::before { background: linear-gradient(var(--nx-grid-line) 1px, transparent 1px) 0 0 / 32px 32px, linear-gradient(90deg, var(--nx-grid-line) 1px, transparent 1px) 0 0 / 32px 32px, linear-gradient(180deg,#0D2247,#091936 52%,#07132A); }
+body:not(.dark) #gradient-fallback::before { background: linear-gradient(var(--nx-grid-line) 1px, transparent 1px) 0 0 / 32px 32px, linear-gradient(90deg, var(--nx-grid-line) 1px, transparent 1px) 0 0 / 32px 32px, radial-gradient(circle at 18% 12%, #F4F8FF 0%, #E8F0FC 52%, #DCE8FA 100%); }
+.glass { box-shadow: var(--nx-shadow); }
+.page-tabs { position: sticky; top: 0; z-index: 3; flex-wrap: wrap; border-radius: var(--nx-radius-sm); background: var(--glass); backdrop-filter: blur(22px); padding: 4px; gap: 4px; }
+.page-tabs button { border-radius: var(--nx-radius-sm); }
+.page-tabs button.selected { background: var(--nx-surface); box-shadow: inset 0 -2px 0 0 var(--nx-brand); color: var(--nx-brand); }
+
+/* 波形主体优先工作台 + 紧凑可展开列表 + 按需 3D 视口 */
+.wave-workspace { display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+.wave-workspace-topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.wave-workspace .page-tabs { margin-bottom: 0; }
+.wave-topbar-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.wave-topbar-actions > button { min-height: 32px; padding: 4px 10px; font-size: 12px; }
+.wave-analysis-switch { display: inline-flex; gap: 3px; padding: 3px; border-radius: var(--nx-radius-sm); border: 1px solid var(--nx-line); background: var(--nx-surface-2); margin: 0; }
+.wave-analysis-switch button { min-height: 28px; padding: 3px 10px; font-size: 12px; border: 1px solid transparent; background: transparent; color: var(--nx-ink-2); }
+.wave-analysis-switch [aria-pressed="true"] { color: #FFFFFF; border-color: #165DFF; background: #165DFF; font-weight: 600; }
+
+.wave-analysis-pane { display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+.wave-telemetry-strip { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) minmax(0, 1.2fr); gap: 8px; }
+.wave-telemetry-cell { display: flex; flex-direction: column; gap: 2px; padding: 9px 12px; border-radius: var(--nx-radius-sm); border: 1px solid var(--nx-line); border-left: 3px solid #165DFF; background: var(--nx-surface); box-shadow: var(--nx-shadow-sm); min-width: 0; }
+.wave-telemetry-cell.is-wavehead { border-left-color: #0891B2; }
+.wave-telemetry-cell.is-fault-linked { border-left-color: #E11D48; background: color-mix(in srgb, #E11D48 5%, var(--nx-surface)); }
+.wave-telemetry-label { font-size: 11px; color: var(--nx-ink-3); font-weight: 600; }
+.wave-telemetry-value { font-size: 13.5px; color: var(--nx-ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wave-telemetry-value small { font-weight: 500; color: var(--nx-brand); margin-left: 6px; font-size: 12px; }
+.wave-telemetry-cell.is-fault-linked .wave-telemetry-value { color: #E11D48; }
+.wave-telemetry-value.is-muted { color: var(--nx-ink-3); font-weight: 500; }
+.wave-telemetry-sub { font-size: 11px; color: var(--nx-ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.wave-workspace .chart-panel.wave-primary-card { padding: 10px; margin-bottom: 0; border-radius: var(--nx-radius); background: var(--nx-surface); border: 1px solid var(--nx-line); }
+.wave-stage-aux-row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 12px; padding-top: 6px; }
+.wave-stage-aux-row > details { flex: 1 1 280px; }
+.wave-fine-controls { padding: 4px 0; font-size: 12px; }
+.wave-fine-controls summary { cursor: pointer; color: #165DFF; padding: 3px 0; font-weight: 500; }
+.wave-fine-controls .filters { padding: 8px 0; }
+.wave-focus-head-btn { border-color: rgba(225, 29, 72, 0.45) !important; color: #E11D48 !important; background: rgba(225, 29, 72, 0.08) !important; font-weight: 600; }
+.wave-focus-head-btn:hover { background: rgba(225, 29, 72, 0.15) !important; }
+
+/* 紧凑可展开波形列表 */
+.wave-library-dock { display: flex; flex-direction: column; gap: 6px; padding: 8px 10px; border-radius: var(--nx-radius); border: 1px solid var(--nx-line); background: var(--nx-surface); box-shadow: var(--nx-shadow-sm); }
+.wave-library-dock-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.wave-library-dock-title { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--nx-ink); }
+.wave-library-dock-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.wave-library-dock-controls input:not([type="checkbox"]),
+.wave-library-dock-controls select { min-height: 30px; padding: 3px 8px; font-size: 12px; width: auto; max-width: 170px; }
+.wave-compact-btn { min-height: 28px !important; padding: 3px 9px !important; font-size: 12px !important; }
+.wave-library-dock.is-compact .wave-dock-table { max-height: 168px; }
+.wave-library-dock.is-expanded .wave-dock-table { max-height: clamp(260px, 44dvh, 480px); }
+.wave-dock-table table { font-size: 12px; }
+.wave-dock-table th, .wave-dock-table td { padding: 7px 10px; }
+.wave-dock-pager { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 4px; }
+.wave-dock-pager-btns { display: inline-flex; gap: 6px; }
+
+/* 按需三维频谱/小波视口 */
+.wave-3d-stage { display: flex; flex-direction: column; gap: 8px; }
+.wave-3d-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 8px; border-radius: var(--nx-radius-sm); background: var(--nx-surface-2); border: 1px solid var(--nx-line); }
+.wave-3d-modes { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+.wave-3d-modes button { min-height: 28px; padding: 3px 10px; font-size: 12px; border-color: var(--nx-line); background: var(--nx-surface); }
+.wave-3d-modes button[aria-pressed="true"] { background: #165DFF; color: #FFFFFF; border-color: #165DFF; font-weight: 600; }
+.wave-3d-meta { display: flex; flex-wrap: wrap; gap: 10px; font-size: 11px; color: var(--nx-ink-2); }
+.wave-3d-viewport-wrap { position: relative; border-radius: var(--nx-radius-sm); overflow: hidden; border: 1px solid var(--nx-line); background: #E8F0FC; }
+.wave-3d-viewport { width: 100%; height: clamp(320px, 46dvh, 520px); }
+.wave-3d-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 6px 10px; background: rgba(255, 255, 255, 0.94); border-top: 1px solid rgba(13, 34, 71, 0.12); font-size: 11px; color: #0D2247; }
+.wave-3d-legend > span { display: inline-flex; align-items: center; gap: 5px; }
+.wave-3d-legend i { display: inline-block; width: 10px; height: 3px; border-radius: 2px; }
+.wave-3d-tip { margin-left: auto; color: #5A7196; }
+.wave-3d-fallback { padding: 20px; text-align: center; color: var(--nx-ink-2); font-size: 13px; border: 1px dashed var(--nx-line); border-radius: var(--nx-radius-sm); }
+.wave-3d-stage {
+  --wave-axis-bg: #f3f7ff;
+  --wave-axis-ink: #0d2247;
+  --wave-axis-line: #abc1e0;
+  --wave-t1: #006c83;
+  --wave-t2: #4f46c5;
+  --wave-head: #b8123f;
+}
+.wave-3d-stage[data-theme="dark"] {
+  --wave-axis-bg: #12233d;
+  --wave-axis-ink: #dceaff;
+  --wave-axis-line: #38557e;
+  --wave-t1: #75e1ed;
+  --wave-t2: #bfb9ff;
+  --wave-head: #ff8eab;
+}
+.wave-3d-stage :is(.wave-3d-legend, .wave-3d-ruler, .wave-3d-readouts) {
+  background: var(--wave-axis-bg);
+  color: var(--wave-axis-ink);
+  border-top: 1px solid var(--wave-axis-line);
+}
+.wave-3d-ruler { position: relative; height: 31px; font-size: 11px; overflow: hidden; }
+.wave-3d-ruler span { position: absolute; top: 6px; transform: translateX(-50%); white-space: nowrap; visibility: hidden; }
+.wave-3d-readouts { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px; padding: 8px 12px; font-size: 12px; }
+.wave-3d-readouts > div { display: flex; flex-wrap: wrap; gap: 4px 8px; }
+.wave-3d-readouts [data-tone="t1"] strong { color: var(--wave-t1); }
+.wave-3d-readouts [data-tone="t2"] strong { color: var(--wave-t2); }
+.wave-3d-readouts [data-tone="fault"] strong { color: var(--wave-head); }
+.wave-3d-stage[data-theme="dark"] .wave-3d-tip { color: #acc5ea; }
+
+.precision-wave { --plot-grid: rgba(8, 145, 178, .12); border: 1px solid var(--nx-line); border-radius: var(--nx-radius); padding: 10px; background: linear-gradient(145deg, rgba(13, 34, 71, .94), rgba(8, 20, 43, .96)); }
+body:not(.dark) .precision-wave { background: linear-gradient(145deg, rgba(255, 255, 255, .96), rgba(232, 240, 252, .62)); }
+.precision-wave:fullscreen { display: flex; flex-direction: column; background: var(--reading); padding: 24px; }
+.precision-wave:fullscreen .wave-plot { height: calc(100dvh - 180px); }
+.wave-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding-bottom: 10px; }
+.wave-tools button { min-height: 29px; padding: 4px 10px; font-size: 12px; }
+.wave-tool-group { display: flex; gap: 3px; margin-right: 6px; }
+.wave-tools [aria-pressed="true"] { background: #165DFF; color: #FFFFFF; border-color: #165DFF; }
+.wave-resolution { margin-left: auto; font-size: 11px; color: var(--muted); }
+.wave-plot-frame { position: relative; padding: 0 8px 24px 64px; }
+.wave-plot { position: relative; height: clamp(290px, calc(100dvh - 445px), 540px); touch-action: none; cursor: crosshair; background-image: linear-gradient(var(--plot-grid) 1px,transparent 1px),linear-gradient(90deg,var(--plot-grid) 1px,transparent 1px); background-size: 25% 25%; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.wave-stage-main.is-compact-stage .wave-plot { height: clamp(210px, 30dvh, 320px); }
+.wave-plot canvas,.wave-svg-fallback { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.wave-y-axis { position: absolute; left: 0; top: 0; bottom: 24px; width: 56px; display: flex; flex-direction: column; justify-content: space-between; text-align: right; font: 10px Consolas,monospace; color: var(--muted); }
+.wave-x-axis { display: flex; justify-content: space-between; padding-top: 6px; font: 10px Consolas,monospace; color: var(--muted); }
+.wave-cursor { position: absolute; top: 0; bottom: 0; width: 1.5px; background: #0891B2; pointer-events: none; z-index: 2; }
+.cursor-B { background: #6366F1; }
+.wave-cursor button { pointer-events: auto; position: absolute; left: 1px; top: 5px; background: #0891B2; border: none; color: #FFFFFF; border-radius: 0 5px 5px 0; padding: 2px 6px; min-height: 22px; font: 11px Consolas,monospace; }
+.cursor-B button { background: #6366F1; color: #FFFFFF; top: 32px; }
+.wave-crosshair { position: absolute; top: 0; bottom: 0; border-left: 1px dashed #165DFF; pointer-events: none; z-index: 2; }
+.wave-selection { position: absolute; inset-block: 0; background: rgba(22, 93, 255, .16); border: 1px solid #165DFF; pointer-events: none; }
+.wave-readout { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; font: 11px "Cascadia Code",Consolas,monospace; color: var(--muted); }
+.wave-fault-marker { position: absolute; top: 0; bottom: 0; border-left: 1.5px dashed #E11D48; color: #E11D48; font-size: 11px; font-weight: 600; padding-left: 4px; pointer-events: none; z-index: 3; }
+.wave-fault-marker > span { display: inline-block; margin-top: 4px; padding: 1px 5px; border-radius: 4px; background: rgba(225, 29, 72, 0.14); color: #E11D48; white-space: nowrap; }
+
+@media (max-width: 980px) {
+  .wave-telemetry-strip { grid-template-columns: 1fr; }
+}
+.home-summary { display: flex; flex-direction: column; gap: 12px; }
+.home-mode-overview .recent-panel,.home-mode-overview .todo-panel { display: none; }
+.home-mode-activity .home-summary>:not(.overview-columns),.home-mode-activity .overview-columns>:not(.recent-panel):not(.todo-panel) { display: none; }
+.home-overview { gap: 10px; }
+.hero-command::before { background: linear-gradient(90deg,var(--nx-steel),var(--nx-cyan) 55%,var(--nx-gold)); }
+.overview-metrics .metric-card:nth-child(1) { border-top: 3px solid var(--nx-steel); }
+.overview-metrics .metric-card:nth-child(2) { border-top: 3px solid var(--nx-cyan); }
+.overview-metrics .metric-card:nth-child(3) { border-top: 3px solid var(--nx-gold); }
+.overview-metrics .metric-card:nth-child(4) { border-top: 3px solid var(--nx-fault); }
+@media (min-width:1200px) {
+  .home-summary .overview-columns { grid-template-columns: 1.2fr 1fr; gap: 12px; }
+  .home-summary .overview-panel { padding: 14px 16px; max-height: 255px; overflow: auto; scrollbar-width: thin; }
+  .home-summary .glass-module { padding: 13px 16px; }
+  .home-summary .hero-command h1 { font-size: 23px; margin: 8px 0 4px; }
+  .home-summary .metric-card { padding: 12px 16px; gap: 6px; }
+  .home-summary .metric-card>strong { font-size: 25px; }
+  .home-summary .bar-track { height: 100px; }
+}
+@media (max-width:700px) {
+  .wave-analysis-heading { flex-wrap: wrap; }
+  .wave-analysis-heading>div { flex-basis: 100%; }
+  .wave-plot-frame { padding-left: 48px; }
+  .wave-y-axis { width: 42px; }
+  .wave-resolution { width: 100%; margin-left: 0; }
+  .wave-x-axis span:nth-child(even) { visibility: hidden; }
+  .wave-plot { height: 300px; }
+}
+
+/* ===== 测距结果页：双端 / 单端分段卡（首页快捷入口会高亮对应分段） ===== */
+.result-methods { display: grid; gap: 14px; margin-bottom: 8px; }
+.result-method { padding: 14px 16px 6px; border: 1px solid var(--nx-line); border-radius: var(--nx-radius); background: var(--nx-surface); box-shadow: var(--nx-shadow-sm); scroll-margin: 96px; transition: border-color .2s ease, box-shadow .2s ease; }
+.result-method-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--nx-line); }
+.result-method-head h2 { margin: 0; font-family: var(--nx-font-display); font-size: 17px; letter-spacing: -.01em; }
+.result-method-head p { margin: 0; font-size: 12px; color: var(--nx-ink-2); }
+.result-method .filters { padding: 0 0 10px; }
+.result-method.is-focus { border-color: var(--nx-brand-2); outline: 1px solid var(--nx-brand-2); outline-offset: 2px; box-shadow: var(--nx-shadow-sm); }
+@media (prefers-reduced-motion: reduce) { .result-method { transition: none; } }

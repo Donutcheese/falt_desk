@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240" style="background: transparent;">
+  <!-- 透明背景，纯扁平实色几何构图（对齐你界面中的深海藏青 #0F1D36 与科技电蓝 #0052D4 / #1677FF） -->
+
+  <!-- 1. 主体架构：分布式多节点几何网格与输电干线（深海藏青实色 #0F1D36） -->
+  <g fill="#0F1D36">
+    <!-- 顶部分布式采样终端节点 A -->
+    <rect x="36" y="48" width="28" height="28" rx="6" />
+    <!-- 顶部与故障定位点之间的输电线路段 -->
+    <rect x="74" y="58" width="44" height="8" rx="4" />
+
+    <!-- 底部分布式采样终端节点 B（非对称错位布局，体现双端不等距测距 Δt） -->
+    <rect x="176" y="164" width="28" height="28" rx="6" />
+    <!-- 故障定位点与底部终端之间的长距离输电线路段 -->
+    <rect x="92" y="174" width="74" height="8" rx="4" />
+
+    <!-- 中间辅助分布式监测节点 C 与 D（形成稳定的 2x2 分布式拓扑几何张力） -->
+    <rect x="176" y="48" width="28" height="28" rx="6" />
+    <rect x="36" y="164" width="28" height="28" rx="6" />
+
+    <!-- 垂直主干联络线（仅保留干净的负空间断口，参考 VS Code 的几何折叠切分感） -->
+    <rect x="46" y="86" width="8" height="68" rx="4" />
+    <rect x="186" y="86" width="8" height="68" rx="4" />
+  </g>
+
+  <!-- 2. 核心视觉焦点：双向行波脉冲与故障精确定位（科技蓝实色 #0052D4 / #1677FF） -->
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <!-- 左侧向终端 A 传播的暂态行波波头 -->
+    <path d="M 74 120 L 92 120 L 101 86 L 111 142" stroke="#0052D4" stroke-width="11" />
+    <!-- 右侧向终端 B 传播的暂态行波波头（形成错落有致的现代几何折叠符号） -->
+    <path d="M 111 142 L 122 98 L 131 154 L 141 120 L 166 120" stroke="#1677FF" stroke-width="11" />
+  </g>
+
+  <!-- 3. 故障击穿精确锚点（双环同心圆，参考 ChatGPT 般克制精准的几何留白） -->
+  <circle cx="111" cy="142" r="11" fill="#FFFFFF" />
+  <circle cx="111" cy="142" r="6" fill="#0052D4" />
+</svg>

@@ -1,0 +1,264 @@
+/* 首页 HUD 天气卡：面 + 1px 描边 + 顶部 3px 强调色带 + 大圆角（设计文档第 4–5 节）。
+   设计 token 未落地时用字面值兜底，ui-shell 接 token 后自动生效。 */
+
+.nx-weather-card {
+  --wx-accent: #FFC34D;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 232px;
+  padding: 13px 15px 11px;
+  overflow: hidden;
+  isolation: isolate;
+  color: var(--nx-ink, #243028);
+  font-family: var(--nx-font-body, "Microsoft YaHei UI", "Microsoft YaHei", system-ui, sans-serif);
+  line-height: 1.45;
+  background: linear-gradient(158deg, rgba(255, 253, 247, 0.94) 0%, rgba(248, 243, 231, 0.88) 100%);
+  border: 1px solid var(--nx-line, #E2D9C6);
+  border-radius: var(--nx-radius, 16px);
+  box-shadow: var(--nx-shadow, 0 10px 24px rgba(58, 74, 82, 0.1));
+  backdrop-filter: blur(10px) saturate(1.1);
+  -webkit-backdrop-filter: blur(10px) saturate(1.1);
+  transition: border-color 180ms ease-out, box-shadow 180ms ease-out;
+}
+
+/* 顶部强调色带：随天气类型变色，晴金、雨青、雷暴同金色。 */
+.nx-weather-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 3px;
+  background: var(--wx-accent);
+  background: linear-gradient(90deg, var(--wx-accent) 0%, rgba(255, 255, 255, 0) 92%);
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+.nx-weather-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.nx-weather-card__city {
+  margin: 0;
+  font-family: var(--nx-font-display, "Smiley Sans", "Microsoft YaHei UI", sans-serif);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--nx-ink-2, #55635a);
+}
+
+.nx-weather-card__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: none;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--nx-ink-2, #55635a);
+  background: rgba(255, 195, 77, 0.16);
+  background: color-mix(in srgb, var(--wx-accent) 16%, transparent);
+}
+
+.nx-weather-card__chip-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--wx-accent);
+}
+
+.nx-weather-card__chip--muted {
+  background: rgba(138, 149, 140, 0.14);
+}
+
+.nx-weather-card__body {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 62px;
+}
+
+.nx-weather-card__icon {
+  flex: 0 0 auto;
+  filter: drop-shadow(0 3px 5px rgba(58, 107, 140, 0.14));
+}
+
+.nx-weather-card__temp {
+  display: flex;
+  align-items: baseline;
+  flex: none;
+  gap: 2px;
+  min-width: 58px;
+}
+
+.nx-weather-card__temp-num {
+  font-family: var(--nx-font-num, var(--nx-font-display, "Smiley Sans", "Microsoft YaHei UI", sans-serif));
+  font-size: 40px;
+  font-weight: 600;
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.nx-weather-card__temp-num--muted {
+  color: var(--nx-ink-3, #8a958c);
+}
+
+.nx-weather-card__temp-unit {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--nx-ink-3, #8a958c);
+}
+
+/* 3 日趋势微缩条：竖条区间 + 今日/明日/后天。 */
+.nx-weather-trend {
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  gap: 9px;
+  margin-left: auto;
+  flex: none;
+}
+
+.nx-weather-trend--empty {
+  align-items: center;
+  font-size: 11px;
+  color: var(--nx-ink-3, #8a958c);
+}
+
+.nx-weather-trend__col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 22px;
+}
+
+.nx-weather-trend__track {
+  position: relative;
+  display: block;
+  width: 6px;
+  height: 40px;
+  border-radius: 999px;
+  background: rgba(58, 107, 140, 0.1);
+  overflow: hidden;
+}
+
+.nx-weather-trend__range {
+  position: absolute;
+  left: 0;
+  right: 0;
+  min-height: 4px;
+  border-radius: 999px;
+  opacity: 0.92;
+}
+
+.nx-weather-trend__slot {
+  font-size: 10px;
+  line-height: 1.2;
+  color: var(--nx-ink-3, #8a958c);
+  white-space: nowrap;
+}
+
+.nx-weather-card__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 16px;
+  font-size: 11px;
+  color: var(--nx-ink-3, #8a958c);
+}
+
+.nx-weather-card__meta {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nx-weather-card__updated {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 降级态：保留卡片骨架，用弱化的问号云 + 一行提示。 */
+.nx-weather-card__body--error {
+  min-height: 58px;
+}
+
+.nx-weather-card__body--error .nx-weather-card__icon {
+  opacity: 0.75;
+}
+
+.nx-weather-card__error {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--nx-ink-2, #55635a);
+}
+
+/* 骨架屏 */
+.nx-weather-skeleton {
+  display: inline-block;
+  border-radius: 8px;
+  color: transparent;
+  background: linear-gradient(
+    90deg,
+    rgba(58, 107, 140, 0.08) 0%,
+    rgba(58, 107, 140, 0.18) 50%,
+    rgba(58, 107, 140, 0.08) 100%
+  );
+  background-size: 200% 100%;
+  animation: nx-weather-shimmer 1.6s ease-in-out infinite;
+}
+
+.nx-weather-skeleton--icon {
+  width: 54px;
+  height: 54px;
+  border-radius: 14px;
+  flex: 0 0 auto;
+}
+
+.nx-weather-skeleton--temp {
+  width: 52px;
+  height: 34px;
+  border-radius: 10px;
+  flex: 0 0 auto;
+}
+
+.nx-weather-skeleton--trend {
+  width: 88px;
+  height: 42px;
+  border-radius: 10px;
+  margin-left: auto;
+  flex: 0 0 auto;
+}
+
+@keyframes nx-weather-shimmer {
+  0% {
+    background-position: 130% 0;
+  }
+  100% {
+    background-position: -30% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nx-weather-card {
+    transition: none;
+  }
+
+  .nx-weather-skeleton {
+    animation: none;
+  }
+}

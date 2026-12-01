@@ -1,0 +1,138 @@
+@font-face {
+  font-family: "Fault Navigation SC";
+  src: url("/assets/fonts/fault-nav-sc.otf") format("opentype");
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+}
+
+:root {
+  --field-height: 2.25rem;
+  --field-radius: 7px;
+  --check-size: 1rem;
+}
+
+.shell > .sidebar :is(.nav-button, .nav-button > span, .nav-group h2) {
+  font-family: "Fault Navigation SC", var(--font-ui);
+  font-weight: 500;
+  letter-spacing: .01em;
+}
+
+.shell > .sidebar .nav-button.active {
+  box-shadow: none;
+}
+
+.workspace .page-tabs {
+  border-color: transparent;
+  border-radius: var(--field-radius);
+}
+
+.workspace .page-tabs button.selected {
+  border-color: transparent;
+  color: var(--accent);
+  background: var(--reading);
+}
+
+.topology-workspace {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  overflow-x: clip;
+  overflow-wrap: anywhere;
+}
+
+.topology-workspace textarea[data-region="topo.import.text"] {
+  display: block;
+  inline-size: 100%;
+  max-inline-size: 100%;
+  box-sizing: border-box;
+}
+
+.topology-workspace .filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+}
+
+.topology-workspace .table-scroll {
+  max-block-size: clamp(8rem, 27vh, 18rem);
+}
+
+.workspace .filters > label > :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]), select),
+.workspace .filters > button {
+  min-height: var(--field-height);
+  border-radius: var(--field-radius);
+  line-height: 1.35;
+}
+
+.workspace .filters > label > select {
+  background-color: var(--control);
+  color: var(--text);
+}
+
+.shell select:not([multiple]):not([size]) {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-inline-end: 2rem;
+  border: 1px solid var(--line);
+  border-radius: var(--field-radius);
+  background: var(--control) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%23596e8a' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right .6rem center / 1rem;
+}
+
+@media (forced-colors: active) {
+  .shell select:not([multiple]):not([size]) {
+    appearance: auto;
+    -webkit-appearance: auto;
+    background-image: none;
+  }
+}
+
+.workspace .filters > label > input[type="datetime-local"] {
+  width: max(15rem, 232px);
+}
+
+.workspace .filters > label:has(> input[type="checkbox"]) {
+  align-self: end;
+  min-height: var(--field-height);
+}
+
+input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  inline-size: var(--check-size);
+  block-size: var(--check-size);
+  min-inline-size: var(--check-size);
+  max-inline-size: var(--check-size);
+  min-block-size: var(--check-size);
+  flex: 0 0 var(--check-size);
+  border: 1px solid var(--muted);
+  border-radius: 4px;
+  background: var(--control);
+}
+
+input[type="checkbox"]:checked,
+input[type="checkbox"]:indeterminate {
+  border-color: var(--accent);
+  background: var(--accent) no-repeat center / 85%;
+}
+
+input[type="checkbox"]:checked {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m3.5 8 3 3 6-6' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+input[type="checkbox"]:indeterminate {
+  background-image: linear-gradient(white, white);
+  background-size: 60% 2px;
+}
+
+@media (forced-colors: active) {
+  input[type="checkbox"] {
+    appearance: auto;
+    -webkit-appearance: auto;
+  }
+}
+
+@media (max-width: 560px) {
+  .workspace .filters > label > input[type="datetime-local"] {
+    width: 100%;
+  }
+}

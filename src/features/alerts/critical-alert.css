@@ -1,0 +1,40 @@
+/* 一级告警横幅：红底 + 呼吸闪烁，闪烁可由 data-flashing 关闭（动效偏好/系统 reduced-motion）。 */
+.critical-alert {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--line);
+  border-left: 4px solid var(--danger);
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+.critical-alert-icon { display: grid; place-items: center; flex-shrink: 0; }
+.critical-alert-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.critical-alert-body strong { font-size: 13.5px; overflow-wrap: anywhere; }
+.critical-alert-body small { font-size: 11.5px; color: var(--muted); }
+.critical-alert-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.critical-alert-actions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  font-size: 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--reading);
+  color: var(--text);
+  cursor: pointer;
+}
+.critical-alert-actions button:hover { border-color: var(--danger); color: var(--danger); }
+.critical-alert-actions .critical-alert-primary { border-color: var(--danger); color: var(--danger); font-weight: 600; }
+.critical-alert[data-flashing="true"] { animation: critical-alert-breath 1.6s ease-in-out infinite; }
+
+@keyframes critical-alert-breath {
+  0%, 100% { box-shadow: inset 0 0 0 0 rgba(168, 60, 55, 0.05); }
+  50% { box-shadow: inset 0 0 0 3px rgba(168, 60, 55, 0.18); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .critical-alert[data-flashing="true"] { animation: none; }
+}

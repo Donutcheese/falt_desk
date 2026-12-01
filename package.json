@@ -1,0 +1,34 @@
+{
+  "name": "fault-platform-web",
+  "version": "0.2.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "node scripts/test-unit.mjs",
+    "build": "vite build",
+    "test:visual": "node scripts/verify-shell.mjs visual",
+    "test:e2e": "node scripts/verify-shell.mjs e2e",
+    "test:zoom": "node scripts/verify-shell.mjs zoom",
+    "test:preview": "node scripts/verify-shell.mjs preview",
+    "test:workstation": "node scripts/verify-workstation.mjs",
+    "test:pages": "node scripts/audit-pages.mjs"
+  },
+  "dependencies": {
+    "lucide-react": "1.59.0",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "three": "0.186.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "24.19.0",
+    "@types/react": "18.3.18",
+    "@types/react-dom": "18.3.5",
+    "@types/three": "0.186.0",
+    "@vitejs/plugin-react": "4.3.4",
+    "tailwindcss": "^4.3.5",
+    "typescript": "5.6.3",
+    "vite": "6.4.3"
+  }
+}

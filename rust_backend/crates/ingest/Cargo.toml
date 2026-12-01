@@ -1,0 +1,113 @@
+[package]
+name = "ingest"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+rust-version.workspace = true
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "fault-platform-ingest"
+path = "src/main.rs"
+
+[[test]]
+name = "read_tail"
+path = "../../tests/serial/read_tail.rs"
+
+[[test]]
+name = "lifecycle"
+path = "../../tests/serial/lifecycle.rs"
+
+[[test]]
+name = "commands"
+path = "../../tests/serial/commands.rs"
+
+[[test]]
+name = "tx_queue"
+path = "../../tests/serial/tx_queue.rs"
+
+[[test]]
+name = "pending_registry"
+path = "../../tests/serial/pending_registry.rs"
+
+[[test]]
+name = "control_frames"
+path = "../../tests/serial/control_frames.rs"
+
+[[test]]
+name = "production_wiring"
+path = "../../tests/serial/production_wiring.rs"
+
+[[test]]
+name = "production_reconnect"
+path = "../../tests/serial/production_reconnect.rs"
+
+[[test]]
+name = "control_stdio"
+path = "../../tests/serial/control_stdio.rs"
+
+[[test]]
+name = "runtime_open"
+path = "../../tests/serial/runtime_open.rs"
+
+[[test]]
+name = "link_supervisor_contract"
+path = "../../tests/serial/link_supervisor_contract.rs"
+
+[[test]]
+name = "runtime_process"
+path = "../../tests/serial/runtime_process.rs"
+
+[[test]]
+name = "runtime_read_isolation"
+path = "../../tests/serial/runtime_read_isolation.rs"
+
+[[test]]
+name = "runtime_serial_io"
+path = "../../tests/serial/runtime_serial_io.rs"
+
+[[test]]
+name = "runtime_serial_process"
+path = "../../tests/serial/runtime_serial_process.rs"
+
+[[test]]
+name = "wave_upload"
+path = "tests/wave_upload.rs"
+
+[[test]]
+name = "link_events_upload"
+path = "tests/link_events_upload.rs"
+
+[[test]]
+name = "legacy_tcp"
+path = "tests/legacy_tcp.rs"
+
+[dev-dependencies]
+tempfile = "3"
+
+[dependencies]
+domain = { workspace = true }
+protocol-core = { workspace = true }
+tokio = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+hex = { workspace = true }
+uuid = { workspace = true }
+chrono = { workspace = true }
+serialport = { version = "4.10.1", default-features = false }
+
+# 运行模式串口重叠 I/O 的唯一 Windows 直接依赖；版本与 serialport 4.10.1 已锁的 0.52.0 一致。
+# features 全部落在 serialport 已启用的集合内（不升级、不换库、不扩大 feature）。
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.52.0", features = [
+    "Win32_Devices_Communication",
+    "Win32_Foundation",
+    "Win32_Security",
+    "Win32_Storage_FileSystem",
+    "Win32_System_IO",
+    "Win32_System_Threading",
+] }

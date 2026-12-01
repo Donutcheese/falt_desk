@@ -1,0 +1,850 @@
+/* 液态玻璃材质（liquid glass）。
+ *
+ * 生效条件：`runtime/liquidGlass.ts` 给 `<html>` 加上 `lg-on`（同时写 `data-lg-mode`）。
+ * 没加时本文件所有规则都不命中，页面与改造前逐像素一致 —— 灰度、回滚、A/B 对比
+ * 都不需要改构建，也不会在 WebKitGTK 上拖慢背景动画。
+ *
+ * 特异性约定（前六个样式文件已定型，这里靠前缀压过去）：
+ *   `html.lg-on .glass`           = (0,2,1) > `.glass` (0,1,0)
+ *   `html.lg-on .shell > .topbar` = (0,3,1) > `.shell > .topbar` (0,2,0)
+ * 浅色主题的 `body:not(.dark) .shell > .topbar` 也是 (0,3,1)，与这里打平，
+ * 靠「本文件在 main.tsx 里最后 import」的源顺序胜出 —— 与仓库现有覆盖习惯一致。
+ * `lg-static` 的覆盖块与 `lg-on` 同特异性，同样靠源顺序，见文件末尾。
+ *
+ * 不碰伪元素：`.shell > .topbar::before/::after`（顶边发丝线 + 品牌刻度）与
+ * `.shell > main .workspace::before/::after`（四角取景框）已有归属。
+ * 材质只用 background / box-shadow / backdrop-filter 三样表达。
+ *
+ * 不加 `position`：`.workspace` 与 `.topbar` 本来就是 relative；`.sidebar` / `.inspector`
+ * 现在没有，额外加会改变内部 absolute 后代的基准。注意 `backdrop-filter` 本身就会把
+ * 元素变成 absolute/fixed 后代的 containing block（规范如此），这一点在 e2e 截图里核过。
+ */
+
+/* ---------- 令牌：深色（:root 即深色主题） ---------- */
+html.lg-on {
+  --lg-fill: rgba(12, 16, 22, .52);
+  --lg-fill-strong: rgba(10, 13, 19, .68);
+  --lg-fill-solid: rgba(10, 13, 19, .93);
+  --lg-fill-card: rgba(18, 23, 31, .44);
+  /* 顶部镜面高光：极淡一层白，越往下越散 */
+  --lg-sheen-hi: rgba(255, 255, 255, .13);
+  /* 渐变描边：左上亮边 → 中部冷灰 → 右下带品牌青光 */
+  --lg-edge-a: rgba(255, 255, 255, .26);
+  --lg-edge-b: rgba(148, 196, 255, .13);
+  --lg-edge-c: rgba(91, 140, 255, .26);
+  /* 内阴影：上亮下暗，做出玻璃片厚度 */
+  --lg-inner: inset 0 1px 0 rgba(255, 255, 255, .18),
+    inset 0 -1px 0 rgba(0, 0, 0, .30),
+    inset 0 0 0 1px rgba(255, 255, 255, .02);
+  --lg-shadow: 0 1px 1px rgba(3, 7, 15, .28),
+    0 10px 24px -8px rgba(3, 7, 15, .50),
+    0 26px 52px -22px rgba(3, 7, 15, .58);
+  --lg-shadow-solid: 0 1px 2px rgba(3, 7, 15, .40), 0 10px 22px -10px rgba(3, 7, 15, .42);
+  --lg-blur: 22px;
+  --lg-sat: 150%;
+  --lg-radius: 16px;
+  --lg-radius-sm: 12px;
+  /* 宁夏总览 HUD 面板专用：面板底 / 面板实底 / 指标块与快捷入口底 / 实底 */
+  --lg-nx-panel: rgba(15, 20, 27, .66);
+  --lg-nx-panel-solid: rgba(10, 13, 19, .94);
+  --lg-nx-chip: rgba(24, 31, 41, .46);
+  --lg-nx-chip-solid: rgba(18, 24, 33, .92);
+  --lg-nx-sheen: rgba(255, 255, 255, .11);
+  --lg-nx-chip-sheen: rgba(255, 255, 255, .08);
+  --lg-nx-stripe: rgba(255, 255, 255, .025);
+  --lg-nx-edge-a: rgba(255, 255, 255, .22);
+  --lg-nx-edge-b: rgba(148, 196, 255, .09);
+  --lg-nx-edge-c: rgba(91, 140, 255, .20);
+  --lg-nx-shadow: 0 1px 1px rgba(3, 7, 15, .24),
+    0 16px 34px -18px rgba(3, 7, 15, .62);
+  --lg-nx-inner: inset 0 1px 0 rgba(255, 255, 255, .16),
+    inset 0 -1px 0 rgba(0, 0, 0, .26);
+}
+
+/* ---------- 令牌：浅色（body 不带 .dark 时生效） ---------- */
+/* 浅色背景本身接近白色，若填充也压到近白，玻璃与实色面板几乎看不出差别。
+   这里把填充降到 .44 让背景的冷蓝透出来，同时抬高顶部镜面高光与外侧投影，
+   用「边缘亮、内部透、下方有影」这三件事建立玻璃质感，而不是靠加深填充。 */
+html.lg-on body:not(.dark) {
+  /* 填充压到 .32：背景渐变里的冷蓝要能真正透进面板，再靠 --lg-sat 把颜色拉起来。
+     太实会退化成白卡纸，太透又压不住正文，.32 是浅色下目视可用、又能看出材质的点。 */
+  --lg-fill: rgba(255, 255, 255, .36);
+  --lg-fill-strong: rgba(255, 255, 255, .48);
+  --lg-fill-solid: rgba(255, 255, 255, .93);
+  --lg-fill-card: rgba(255, 255, 255, .26);
+  --lg-sheen-hi: rgba(255, 255, 255, 1);
+  --lg-edge-a: rgba(255, 255, 255, 1);
+  --lg-edge-b: rgba(46, 74, 112, .16);
+  --lg-edge-c: rgba(0, 82, 212, .30);
+  /* 玻璃片的厚度：外缘一道白环 + 内缘一道淡蓝灰，比单层 inset 更接近厚玻璃的折射边。 */
+  --lg-inner: inset 0 1px 0 rgba(255, 255, 255, 1),
+    inset 0 -1px 0 rgba(23, 42, 70, .10),
+    inset 1px 0 0 rgba(255, 255, 255, .55),
+    inset -1px 0 0 rgba(23, 42, 70, .05),
+    inset 0 0 0 1px rgba(255, 255, 255, .40);
+  --lg-shadow: 0 1px 1px rgba(23, 42, 70, .07),
+    0 12px 28px -10px rgba(23, 42, 70, .20),
+    0 30px 62px -26px rgba(23, 42, 70, .26);
+  --lg-shadow-solid: 0 1px 2px rgba(23, 42, 70, .06), 0 10px 22px -10px rgba(23, 42, 70, .09);
+  /* 浅色背景是淡蓝渐变，模糊半径与饱和度都要比深色更用力才看得出来。 */
+  --lg-blur: 26px;
+  --lg-sat: 175%;
+  --lg-nx-panel: rgba(255, 255, 255, .58);
+  --lg-nx-panel-solid: rgba(255, 255, 255, .93);
+  --lg-nx-chip: rgba(255, 255, 255, .52);
+  --lg-nx-chip-solid: rgba(255, 255, 255, .92);
+  --lg-nx-sheen: rgba(255, 255, 255, .88);
+  --lg-nx-chip-sheen: rgba(255, 255, 255, .78);
+  --lg-nx-stripe: rgba(11, 95, 203, .035);
+  --lg-nx-edge-a: rgba(255, 255, 255, 1);
+  --lg-nx-edge-b: rgba(46, 74, 112, .14);
+  --lg-nx-edge-c: rgba(0, 82, 212, .26);
+  --lg-nx-shadow: 0 1px 1px rgba(23, 42, 70, .06),
+    0 14px 30px -14px rgba(23, 42, 70, .24),
+    0 26px 48px -24px rgba(23, 42, 70, .18);
+  --lg-nx-inner: inset 0 1px 0 rgba(255, 255, 255, 1),
+    inset 0 -1px 0 rgba(23, 42, 70, .08),
+    inset 1px 0 0 rgba(255, 255, 255, .55),
+    inset -1px 0 0 rgba(23, 42, 70, .04);
+}
+
+/* ============================================================
+   一级面板：顶栏 / 侧栏 / 工作区 / 详情栏 / 工具条 / 页脚
+   ============================================================ */
+
+/* 三层背景：
+   ① 顶部镜面高光（padding-box，只铺内边）
+   ② 面板填充（padding-box）
+   ③ 135° 渐变描边（border-box，配合 1px 透明边框成为「玻璃边缘」）
+   用 background-image 而不是 background-color 才能让描边不被填充色盖掉。 */
+html.lg-on .glass {
+  background-color: transparent;
+  background-image:
+    linear-gradient(180deg, var(--lg-sheen-hi) 0%, transparent 42%),
+    linear-gradient(180deg, var(--lg-fill), var(--lg-fill)),
+    linear-gradient(135deg, var(--lg-edge-a), var(--lg-edge-b) 46%, var(--lg-edge-c));
+  background-clip: padding-box, padding-box, border-box;
+  background-origin: padding-box, padding-box, border-box;
+  /* 只把描边色改透明，不写 `border: 1px solid transparent`：
+     工作区与侧栏原本靠后续样式表把边框宽度压成 0，若这里强行补回 1px，
+     内容区会内缩 1px、页脚总高会变 2px（视觉验收会看到几何漂移）。
+     border-box 那层渐变描边在宽度为 0 时自然不显示，边缘高光由 --lg-inner 兜住。 */
+  border-color: transparent;
+  border-radius: var(--lg-radius);
+  box-shadow: var(--lg-shadow), var(--lg-inner);
+  backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-sat));
+  -webkit-backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-sat));
+}
+
+/* 顶栏是视线起点，玻璃做厚一点：填充更实、模糊半径更大、边缘高光更强。
+   伪元素发丝线保留，与渐变描边叠成双层边缘，像玻璃厚边。 */
+html.lg-on .shell > .topbar {
+  background-image:
+    linear-gradient(180deg, var(--lg-sheen-hi) 0%, transparent 68%),
+    linear-gradient(180deg, var(--lg-fill-strong), var(--lg-fill-strong)),
+    linear-gradient(100deg, var(--lg-edge-a), var(--lg-edge-b) 40%, var(--lg-edge-c) 78%, var(--lg-edge-a));
+  backdrop-filter: blur(30px) saturate(170%);
+  -webkit-backdrop-filter: blur(30px) saturate(170%);
+}
+
+/* 工作区是内容容器，填充压到最淡，让背后的渐变尽量透出来。
+   四角取景框（::before / ::after）不动。 */
+html.lg-on main .workspace {
+  background-image:
+    linear-gradient(180deg, var(--lg-sheen-hi) 0%, transparent 34%),
+    linear-gradient(180deg, var(--lg-fill), var(--lg-fill)),
+    linear-gradient(135deg, var(--lg-edge-a), var(--lg-edge-b) 46%, var(--lg-edge-c));
+}
+
+/* 工具条与页脚是页面标题区 / 状态行，原先刻意做成透明无边框
+   （styles-workstation.css:74 与 :114），紧贴工作区，做成玻璃会出现双层边框。
+   这里显式复位，保证与改造前一致。 */
+html.lg-on .glass.toolbar,
+html.lg-on .glass.footer {
+  background-image: none;
+  background-color: transparent;
+  /* 同样只改颜色：这两个区域的边框宽度由既有样式表决定，改宽度会让页脚高度变化。 */
+  border-color: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* 二级卡片（指标卡、概览面板、模块、空态卡）靠 `var(--glass)` 上色，
+   不去逐个改属性与 hover 态：把令牌本身调淡，它们就跟着变成「玻璃上的又一层玻璃」。
+   父级已经有 backdrop-filter，子级透出来的是父级已模糊的内容，不会再叠模糊成本。 */
+html.lg-on body {
+  --glass: var(--lg-fill-card);
+}
+
+/* ============================================================
+   浮层：吐司 / 服务状态 / 用户菜单 / 首启弹窗 / 故障待复核条
+   ============================================================ */
+
+/* 吐司：实色改为玻璃。左侧状态色条（danger / success / warning）保留原宽度。 */
+html.lg-on .toast {
+  background-color: transparent;
+  background-image:
+    linear-gradient(180deg, var(--lg-sheen-hi) 0%, transparent 60%),
+    linear-gradient(180deg, var(--lg-fill-strong), var(--lg-fill-strong)),
+    linear-gradient(135deg, var(--lg-edge-a), var(--lg-edge-b) 46%, var(--lg-edge-c));
+  background-clip: padding-box, padding-box, border-box;
+  background-origin: padding-box, padding-box, border-box;
+  border: 1px solid transparent;
+  border-radius: var(--lg-radius-sm);
+  box-shadow: var(--lg-shadow), var(--lg-inner);
+  backdrop-filter: blur(26px) saturate(160%);
+  -webkit-backdrop-filter: blur(26px) saturate(160%);
+}
+html.lg-on .toast.danger { border-left: 3px solid var(--danger); }
+html.lg-on .toast.success { border-left: 3px solid var(--success); }
+html.lg-on .toast.warning { border-left: 3px solid var(--warning); }
+
+/* 服务状态面板与用户菜单：都是 portal 到 body 的浮层，脱离 .glass 的层叠，单独上材质。 */
+html.lg-on .service-panel,
+html.lg-on .user-menu-panel {
+  background-color: transparent;
+  background-image:
+    linear-gradient(180deg, var(--lg-sheen-hi) 0%, transparent 55%),
+    linear-gradient(180deg, var(--lg-fill-strong), var(--lg-fill-strong)),
+    linear-gradient(135deg, var(--lg-edge-a), var(--lg-edge-b) 46%, var(--lg-edge-c));
+  background-clip: padding-box, padding-box, border-box;
+  background-origin: padding-box, padding-box, border-box;
+  border: 1px solid transparent;
+  border-radius: var(--lg-radius-sm);
+  box-shadow: var(--lg-shadow), var(--lg-inner);
+  backdrop-filter: blur(28px) saturate(170%);
+  -webkit-backdrop-filter: blur(28px) saturate(170%);
+}
+
+/* 首启弹窗用原生 <dialog>：外壳上玻璃，内层 .first-run-panel 让出底透明，
+   否则内层的实色会把外壳的玻璃完全遮住。 */
+html.lg-on .first-run-dialog {
+  background-color: transparent;
+  background-image:
+    linear-gradient(180deg, var(--lg-sheen-hi) 0%, transparent 48%),
+    linear-gradient(180deg, var(--lg-fill-strong), var(--lg-fill-strong)),
+    linear-gradient(135deg, var(--lg-edge-a), var(--lg-edge-b) 46%, var(--lg-edge-c));
+  background-clip: padding-box, padding-box, border-box;
+  background-origin: padding-box, padding-box, border-box;
+  border: 1px solid transparent;
+  border-radius: 20px;
+  box-shadow: var(--lg-shadow), var(--lg-inner);
+  backdrop-filter: blur(34px) saturate(170%);
+  -webkit-backdrop-filter: blur(34px) saturate(170%);
+}
+html.lg-on .first-run-panel {
+  background: transparent;
+  border: 0;
+}
+html.lg-on .first-run-dialog::backdrop {
+  background: rgba(6, 12, 22, .46);
+  backdrop-filter: blur(18px) saturate(120%);
+  -webkit-backdrop-filter: blur(18px) saturate(120%);
+}
+html.lg-on body:not(.dark) .first-run-dialog::backdrop {
+  background: rgba(23, 42, 70, .26);
+}
+
+/* 故障待复核条没有类名，只有 data-region；原本是裸 <aside> 直接排在正文流里。 */
+html.lg-on [data-region="fault.popup"] {
+  margin: 0 0 14px;
+  padding: 14px 18px;
+  background-color: transparent;
+  background-image:
+    linear-gradient(180deg, var(--lg-sheen-hi) 0%, transparent 60%),
+    linear-gradient(180deg, var(--lg-fill-strong), var(--lg-fill-strong)),
+    linear-gradient(135deg, var(--lg-edge-a), var(--lg-edge-b) 46%, var(--lg-edge-c));
+  background-clip: padding-box, padding-box, border-box;
+  background-origin: padding-box, padding-box, border-box;
+  border: 1px solid transparent;
+  border-radius: var(--lg-radius-sm);
+  box-shadow: var(--lg-shadow), var(--lg-inner);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+}
+
+/* ============================================================
+   兜底：不支持模糊时不靠半透明硬撑，抬高填充保证可读
+   ============================================================ */
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  html.lg-on .glass {
+    background-image:
+      linear-gradient(180deg, var(--lg-sheen-hi) 0%, transparent 42%),
+      linear-gradient(180deg, var(--lg-fill-solid), var(--lg-fill-solid)),
+      linear-gradient(135deg, var(--lg-edge-a), var(--lg-edge-b) 46%, var(--lg-edge-c));
+  }
+}
+
+/* 系统「降低透明度」：即使 runtime 因故没重算，CSS 这一层也先关掉模糊。 */
+@media (prefers-reduced-transparency: reduce) {
+  html.lg-on .glass,
+  html.lg-on .shell > .topbar,
+  html.lg-on .toast,
+  html.lg-on .service-panel,
+  html.lg-on .user-menu-panel,
+  html.lg-on .first-run-dialog,
+  html.lg-on [data-region="fault.popup"] {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+
+/* ============================================================
+   二级玻璃：宁夏总览 HUD（运行概况 / 快捷入口 / 最近故障）
+   这三块不走 `.glass`，底色在 `styles-overview.css:184`、`:209`、`:229`
+   与深色覆盖 `:265`、`:267`、`:268` 里写死成 .94~.95 的近实色，
+   所以只调 `--glass` 令牌对它们完全无效，必须单独上材质。
+   层级越深越透：面板 → 指标块 / 快捷入口，观感是「玻璃上再叠一层玻璃」。
+   L 形角标（`.nx-panel::before/::after`）、左侧发光条（`.nx-metric::before`）
+   与悬浮扫描线（`.nx-shortcut::after`）都是既有伪元素，这里只换背景与阴影。
+   ============================================================ */
+
+/* 面板：网格纹理压在最底层，往上依次是填充、顶部反光、渐变描边。
+   五层 `background-image` 必须配五份 `background-size` / `-clip` / `-origin`，
+   否则网格只会在第一层尺寸下重复。 */
+html.lg-on .home-overview .nx-hud .nx-panel {
+  background-color: transparent;
+  background-image:
+    linear-gradient(180deg, var(--lg-nx-sheen) 0%, rgba(255, 255, 255, 0) 44%),
+    linear-gradient(180deg, var(--lg-nx-panel), var(--lg-nx-panel)),
+    linear-gradient(140deg, var(--lg-nx-edge-a), var(--lg-nx-edge-b) 48%, var(--lg-nx-edge-c)),
+    linear-gradient(var(--nx-panel-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--nx-panel-grid) 1px, transparent 1px);
+  background-size: auto, auto, auto, 24px 24px, 24px 24px;
+  background-clip: padding-box, padding-box, border-box, padding-box, padding-box;
+  background-origin: padding-box, padding-box, border-box, padding-box, padding-box;
+  border-color: transparent;
+  box-shadow: var(--lg-nx-shadow), var(--lg-nx-inner);
+}
+html.lg-on .home-overview .nx-hud .nx-panel:hover {
+  border-color: transparent;
+  box-shadow: var(--lg-nx-shadow), var(--lg-nx-inner),
+    0 0 0 1px color-mix(in srgb, var(--nx-brand-2) 30%, transparent);
+}
+
+/* 指标块：斜纹保留，但换成「透出的斜纹」—— 底色半透明后纹理也跟着变淡。 */
+html.lg-on .nx-metric {
+  background-color: transparent;
+  background-image:
+    linear-gradient(180deg, var(--lg-nx-chip-sheen) 0%, rgba(255, 255, 255, 0) 62%),
+    linear-gradient(180deg, var(--lg-nx-chip), var(--lg-nx-chip)),
+    linear-gradient(140deg, var(--lg-nx-edge-a), var(--lg-nx-edge-b) 50%, var(--lg-nx-edge-c)),
+    repeating-linear-gradient(135deg, var(--lg-nx-stripe) 0 1px, transparent 1px 8px);
+  background-size: auto, auto, auto, auto;
+  background-clip: padding-box, padding-box, border-box, padding-box;
+  background-origin: padding-box, padding-box, border-box, padding-box;
+  border-color: transparent;
+  box-shadow: 0 6px 16px -12px rgba(3, 7, 15, .5), inset 0 1px 0 rgba(255, 255, 255, .13);
+}
+html.lg-on .nx-metric:hover {
+  border-color: color-mix(in srgb, var(--nx-metric-tone, var(--nx-brand-2)) 55%, transparent);
+  box-shadow: 0 10px 22px -14px rgba(3, 7, 15, .58), inset 0 1px 0 rgba(255, 255, 255, .18);
+}
+
+/* 快捷入口：hover 用更亮的一层玻璃，而不是换上实色底。 */
+html.lg-on .nx-shortcut {
+  background-color: transparent;
+  background-image:
+    linear-gradient(180deg, var(--lg-nx-chip-sheen) 0%, rgba(255, 255, 255, 0) 58%),
+    linear-gradient(180deg, var(--lg-nx-chip), var(--lg-nx-chip)),
+    linear-gradient(140deg, var(--lg-nx-edge-a), var(--lg-nx-edge-b) 50%, var(--lg-nx-edge-c));
+  background-size: auto, auto, auto;
+  background-clip: padding-box, padding-box, border-box;
+  background-origin: padding-box, padding-box, border-box;
+  border-color: transparent;
+  box-shadow: 0 5px 14px -11px rgba(3, 7, 15, .46), inset 0 1px 0 rgba(255, 255, 255, .11);
+}
+html.lg-on .nx-shortcut:hover {
+  background-color: transparent;
+  background-image:
+    linear-gradient(180deg, rgba(255, 255, 255, .22) 0%, rgba(255, 255, 255, .06) 60%),
+    linear-gradient(180deg, rgba(40, 58, 88, .46), rgba(40, 58, 88, .46)),
+    linear-gradient(140deg, rgba(255, 255, 255, .40), var(--lg-nx-edge-b) 50%, var(--lg-nx-edge-c));
+  border-color: color-mix(in srgb, var(--nx-brand-2) 52%, transparent);
+  box-shadow: 0 10px 24px -14px rgba(3, 7, 15, .6), inset 0 1px 0 rgba(255, 255, 255, .20);
+}
+
+/* 地区切换条：与三块面板同层，也跟着玻璃化。 */
+html.lg-on .nx-hud .nx-province {
+  background-color: transparent;
+  background-image:
+    linear-gradient(180deg, var(--lg-nx-sheen) 0%, rgba(255, 255, 255, 0) 52%),
+    linear-gradient(180deg, var(--lg-nx-panel), var(--lg-nx-panel)),
+    linear-gradient(120deg, var(--lg-nx-edge-a), var(--lg-nx-edge-b) 50%, var(--lg-nx-edge-c));
+  background-size: auto, auto, auto;
+  background-clip: padding-box, padding-box, border-box;
+  background-origin: padding-box, padding-box, border-box;
+  border-color: transparent;
+  box-shadow: var(--lg-nx-shadow), var(--lg-nx-inner);
+}
+
+/* 浅色下 hover 的快捷入口不能沿用深色那层灰，改成更白的一层。 */
+html.lg-on body:not(.dark) .nx-shortcut:hover {
+  background-image:
+    linear-gradient(180deg, rgba(255, 255, 255, .95) 0%, rgba(255, 255, 255, .55) 60%),
+    linear-gradient(180deg, rgba(255, 255, 255, .72), rgba(255, 255, 255, .72)),
+    linear-gradient(140deg, rgba(255, 255, 255, 1), var(--lg-nx-edge-b) 50%, var(--lg-nx-edge-c));
+}
+
+/* ============================================================
+   天气卡：暖色玻璃
+   天气卡的语义色是暖黄（weather.css 里的 --wx-accent: #FFC34D）。
+   直接套 HUD 的冷蓝玻璃令牌会和上面三块面板混成一片，
+   所以单给一套暖色令牌：填充偏暖白、边光偏琥珀、顶部高光偏奶油。
+   ============================================================ */
+
+html.lg-on {
+  --lg-wx-fill: rgba(24, 29, 38, .60);
+  --lg-wx-fill-solid: rgba(22, 27, 35, .94);
+  --lg-wx-sheen: rgba(255, 214, 140, .16);
+  --lg-wx-edge-a: rgba(255, 240, 205, .38);
+  --lg-wx-edge-c: rgba(255, 195, 77, .30);
+  --lg-wx-inner: inset 0 1px 0 rgba(255, 240, 205, .24),
+    inset 0 -1px 0 rgba(0, 0, 0, .28);
+}
+
+html.lg-on body:not(.dark) {
+  --lg-wx-fill: rgba(255, 251, 242, .58);
+  --lg-wx-fill-solid: rgba(255, 252, 246, .94);
+  --lg-wx-sheen: rgba(255, 255, 255, .92);
+  --lg-wx-edge-a: rgba(255, 255, 255, 1);
+  --lg-wx-edge-c: rgba(255, 178, 41, .34);
+  --lg-wx-inner: inset 0 1px 0 rgba(255, 255, 255, 1),
+    inset 0 -1px 0 rgba(140, 100, 20, .10),
+    inset 1px 0 0 rgba(255, 255, 255, .55);
+}
+
+html.lg-on .home-overview .nx-hud .nx-weather-card {
+  background-color: transparent;
+  /* 第 1 层是按天气类型变化的大面积光斑（见下方 data-kind 规则），
+     让「晴 / 雨 / 雪 / 雾」在同一套玻璃上呈现不同的冷暖与方向。 */
+  background-image:
+    radial-gradient(130% 100% at 86% 4%, var(--lg-wx-glow) 0%, rgba(255, 255, 255, 0) 58%),
+    linear-gradient(165deg, var(--lg-wx-sheen) 0%, rgba(255, 255, 255, 0) 40%),
+    linear-gradient(180deg, var(--lg-wx-fill), var(--lg-wx-fill)),
+    linear-gradient(140deg, var(--lg-wx-edge-a), rgba(255, 255, 255, 0) 50%, var(--lg-wx-edge-c));
+  background-clip: padding-box, padding-box, padding-box, border-box;
+  background-origin: padding-box, padding-box, padding-box, border-box;
+  border-color: transparent;
+  box-shadow: var(--lg-nx-shadow), var(--lg-wx-inner);
+  backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-sat));
+  -webkit-backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-sat));
+}
+
+/* 天气光斑：颜色取自 api/weather.ts 里 KIND_INFO 的 accent，
+   不是随机色，跟图标与趋势条同一套语义色。 */
+html.lg-on .nx-weather-card[data-kind="clear"] { --lg-wx-glow: rgba(255, 196, 77, .30); }
+html.lg-on .nx-weather-card[data-kind="partly"] { --lg-wx-glow: rgba(255, 205, 110, .24); }
+html.lg-on .nx-weather-card[data-kind="overcast"] { --lg-wx-glow: rgba(143, 168, 184, .22); }
+html.lg-on .nx-weather-card[data-kind="rain"] { --lg-wx-glow: rgba(29, 184, 201, .26); }
+html.lg-on .nx-weather-card[data-kind="snow"] { --lg-wx-glow: rgba(191, 227, 242, .34); }
+html.lg-on .nx-weather-card[data-kind="mist"] { --lg-wx-glow: rgba(167, 184, 194, .20); }
+html.lg-on .nx-weather-card[data-kind="thunder"] { --lg-wx-glow: rgba(255, 196, 77, .28); }
+html.lg-on .nx-weather-card[data-kind="unknown"] { --lg-wx-glow: rgba(138, 149, 140, .16); }
+
+/* 顶部强调色带从冷青换成琥珀，跟卡片本身的气质对上。 */
+html.lg-on .home-overview .nx-hud .nx-weather-card::before {
+  background: linear-gradient(90deg, var(--wx-accent) 0%, rgba(255, 255, 255, 0) 88%);
+  opacity: .95;
+}
+
+/* 状态胶囊：暖色底，字色仍用正文色保证对比度。 */
+html.lg-on .home-overview .nx-hud .nx-weather-card__chip {
+  background: rgba(255, 195, 77, .18);
+}
+html.lg-on body:not(.dark) .home-overview .nx-hud .nx-weather-card__chip {
+  background: rgba(255, 186, 60, .22);
+}
+html.lg-on .home-overview .nx-hud .nx-weather-card__chip--muted {
+  background: rgba(148, 163, 184, .18);
+}
+
+/* 太阳/月亮图标给一圈暖光，再让它极轻地上下浮一下，
+   玻璃面才像在折射外面正在发生的天气。 */
+@keyframes lg-wx-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2px); }
+}
+html.lg-on .nx-weather-card__icon {
+  filter: drop-shadow(0 0 10px rgba(255, 196, 77, .38)) drop-shadow(0 3px 5px rgba(58, 107, 140, .16));
+  animation: lg-wx-float 4.8s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  html.lg-on .nx-weather-card__icon { animation: none; }
+}
+
+/* 趋势柱的轨道也走暖色，避免一块玻璃里出现一条冷蓝。 */
+html.lg-on .home-overview .nx-hud .nx-weather-trend__track {
+  background: rgba(255, 195, 77, .16);
+}
+html.lg-on body:not(.dark) .home-overview .nx-hud .nx-weather-trend__track {
+  background: rgba(255, 178, 41, .18);
+}
+
+/* ============================================================
+   静态降级（lg-static：WebKitGTK / 降低透明度）
+   —— 与上面同特异性，靠源顺序覆盖：去模糊、填充加实、阴影收小。
+   ============================================================ */
+
+html.lg-static .glass {
+  background-image:
+    linear-gradient(180deg, var(--lg-sheen-hi) 0%, transparent 42%),
+    linear-gradient(180deg, var(--lg-fill-solid), var(--lg-fill-solid)),
+    linear-gradient(135deg, var(--lg-edge-a), var(--lg-edge-b) 46%, var(--lg-edge-c));
+  box-shadow: var(--lg-shadow-solid), var(--lg-inner);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+html.lg-static .shell > .topbar {
+  background-image:
+    linear-gradient(180deg, var(--lg-sheen-hi) 0%, transparent 68%),
+    linear-gradient(180deg, var(--lg-fill-solid), var(--lg-fill-solid)),
+    linear-gradient(100deg, var(--lg-edge-a), var(--lg-edge-b) 40%, var(--lg-edge-c) 78%, var(--lg-edge-a));
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+html.lg-static .toast,
+html.lg-static .service-panel,
+html.lg-static .user-menu-panel,
+html.lg-static .first-run-dialog,
+html.lg-static [data-region="fault.popup"] {
+  background-image:
+    linear-gradient(180deg, var(--lg-sheen-hi) 0%, transparent 55%),
+    linear-gradient(180deg, var(--lg-fill-solid), var(--lg-fill-solid)),
+    linear-gradient(135deg, var(--lg-edge-a), var(--lg-edge-b) 46%, var(--lg-edge-c));
+  box-shadow: var(--lg-shadow-solid), var(--lg-inner);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+/* 静态档没有模糊可看，二级卡片令牌也回到实色，避免「透得没道理」。 */
+html.lg-static body {
+  --glass: var(--lg-fill-solid);
+}
+
+/* 静态档没有模糊可看，二级玻璃回到实色，只留描边与顶部反光。 */
+html.lg-static .home-overview .nx-hud .nx-panel,
+html.lg-static .nx-hud .nx-province {
+  background-image:
+    linear-gradient(180deg, var(--lg-nx-sheen) 0%, rgba(255, 255, 255, 0) 44%),
+    linear-gradient(180deg, var(--lg-nx-panel-solid), var(--lg-nx-panel-solid)),
+    linear-gradient(140deg, var(--lg-nx-edge-a), var(--lg-nx-edge-b) 48%, var(--lg-nx-edge-c)),
+    linear-gradient(var(--nx-panel-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--nx-panel-grid) 1px, transparent 1px);
+}
+html.lg-static .nx-metric {
+  background-image:
+    linear-gradient(180deg, var(--lg-nx-chip-sheen) 0%, rgba(255, 255, 255, 0) 62%),
+    linear-gradient(180deg, var(--lg-nx-chip-solid), var(--lg-nx-chip-solid)),
+    linear-gradient(140deg, var(--lg-nx-edge-a), var(--lg-nx-edge-b) 50%, var(--lg-nx-edge-c)),
+    repeating-linear-gradient(135deg, var(--lg-nx-stripe) 0 1px, transparent 1px 8px);
+}
+html.lg-static .nx-shortcut,
+html.lg-static .nx-shortcut:hover {
+  background-image:
+    linear-gradient(180deg, var(--lg-nx-chip-sheen) 0%, rgba(255, 255, 255, 0) 58%),
+    linear-gradient(180deg, var(--lg-nx-chip-solid), var(--lg-nx-chip-solid)),
+    linear-gradient(140deg, var(--lg-nx-edge-a), var(--lg-nx-edge-b) 50%, var(--lg-nx-edge-c));
+}
+/* 静态档的天气卡同样回到实色，但保留暖色描边与天气光斑，别退回原来的冷青。 */
+html.lg-static .home-overview .nx-hud .nx-weather-card {
+  background-image:
+    radial-gradient(130% 100% at 86% 4%, var(--lg-wx-glow) 0%, rgba(255, 255, 255, 0) 58%),
+    linear-gradient(180deg, var(--lg-wx-sheen) 0%, rgba(255, 255, 255, 0) 50%),
+    linear-gradient(180deg, var(--lg-wx-fill-solid), var(--lg-wx-fill-solid)),
+    linear-gradient(140deg, var(--lg-wx-edge-a), rgba(255, 255, 255, 0) 50%, var(--lg-wx-edge-c));
+  box-shadow: var(--lg-nx-shadow), var(--lg-wx-inner);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+html.lg-static .nx-weather-card__icon { animation: none; }
+
+/* ============================================================
+   打印：复位成白纸（styles-shell.css 的 @media print 在本文件之前，必须重述）
+   ============================================================ */
+
+@media print {
+  html.lg-on .glass,
+  html.lg-on .shell > .topbar,
+  html.lg-on .toast,
+  html.lg-on .service-panel,
+  html.lg-on .user-menu-panel,
+  html.lg-on .first-run-dialog,
+  html.lg-on .first-run-panel,
+  html.lg-on [data-region="fault.popup"] {
+    background-image: none !important;
+    background-color: #fff !important;
+    border: none !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  html.lg-on body { --glass: #fff; --lg-fill: #fff; --lg-fill-card: #fff; }
+  html.lg-on .home-overview .nx-hud .nx-panel,
+  html.lg-on .nx-hud .nx-province,
+  html.lg-on .nx-metric,
+  html.lg-on .nx-shortcut,
+  html.lg-on .home-overview .nx-hud .nx-weather-card {
+    background-image: none !important;
+    background-color: #fff !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+  }
+}
+
+/* ── 低性能模式（html.low-fx）────────────────────────────────────────────────
+   由 features/ningxia-map/perf.ts 决定：桌面客户端在 ≤2 核机器上默认开启。
+   目标是无 GPU 加速的老机器可用：去掉毛玻璃、投影、发光与全部 CSS 动画，
+   保留配色与布局，靠静态色块维持观感。现场可用
+   localStorage.setItem("fault:lowfx","0") 关闭。 */
+html.low-fx *,
+html.low-fx *::before,
+html.low-fx *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  transition-delay: 0ms !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  filter: none !important;
+  text-shadow: none !important;
+}
+
+html.low-fx .nx-weather-layer:not(.nx-weather-layer--static),
+html.low-fx .nx-weather-layer * {
+  display: none !important;
+}
+
+html.low-fx body {
+  background-image: none !important;
+  background: #eef2f7 !important;
+}
+
+html.low-fx .nx-panel,
+html.low-fx .nx-metric,
+html.low-fx .nx-shortcut,
+html.low-fx .nx-province,
+html.low-fx .nx-weather-card,
+html.low-fx .glass,
+html.low-fx [class*="glass"] {
+  background-image: none !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, .08) !important;
+}
+
+html.linx-lite #background,
+html.linx-lite #gradient-fallback {
+  display: none;
+}
+
+html.linx-lite body.dark {
+  background: #0f172a !important;
+}
+
+html.linx-lite {
+  --font-ui: "Noto Sans CJK SC", "WenQuanYi Micro Hei", sans-serif;
+  font-size: clamp(15px, calc(13px + .2vw), 17px);
+}
+
+html.linx-lite *,
+html.linx-lite *::before,
+html.linx-lite *::after {
+  animation: none !important;
+  transition: none !important;
+  box-shadow: none !important;
+}
+
+.linx-lite .glass,
+.linx-lite .home-summary :is(.glass-module, .metric-card, .overview-panel),
+.linx-lite .shell > main > .workspace:not(:has(.home-overview)),
+.linx-lite .wave-workspace .precision-wave {
+  background: var(--reading);
+}
+
+.linx-lite body:not(.dark) .shell > main > .workspace:not(:has(.home-overview)),
+.linx-lite body:not(.dark) .wave-workspace .precision-wave {
+  background: var(--reading);
+}
+
+.linx-lite .nav-button {
+  font-size: var(--font-body);
+}
+
+.linx-lite .shell > .sidebar .nav-button[aria-busy="true"] {
+  background: var(--soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.linx-lite .page-tabs button.selected {
+  border-color: var(--accent);
+}
+
+.linx-lite .home-overview,
+.linx-lite .home-summary {
+  min-inline-size: 0;
+  width: 100%;
+}
+
+.linx-lite .home-overview {
+  min-block-size: 100%;
+  padding: 0;
+}
+
+.linx-lite .home-summary,
+.linx-lite .home-summary .overview-columns {
+  flex: 1;
+}
+
+.linx-lite .home-summary .overview-panel {
+  max-height: none;
+  overflow: visible;
+}
+
+.linx-lite .home-summary .table-scroll {
+  max-height: none;
+}
+
+.linx-lite .home-summary :is(.metric-top, .workflow-shortcut > span, .runtime-checks > div, .hero-command p) {
+  font-size: var(--font-body);
+}
+
+.linx-lite .home-summary :is(.metric-note, .runtime-checks .status-chip, .chart-caption, .workflow-shortcut small) {
+  font-size: var(--font-caption);
+}
+
+.linx-lite .home-summary .panel-heading h2 {
+  font-size: 1.125rem;
+}
+
+.linx-overview-heading {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .65rem;
+}
+
+.linx-overview-heading h1 {
+  margin: 0;
+  margin-inline-end: auto;
+  font-size: 1.4rem;
+}
+
+.linx-overview-heading .status-chip {
+  font-size: var(--font-caption);
+  white-space: nowrap;
+}
+
+.linx-lite .home-summary .equipment-panel .runtime-checks {
+  gap: .35rem .5rem;
+  margin-block: .65rem;
+}
+
+.linx-lite .home-summary .equipment-panel .runtime-checks > div {
+  flex-flow: row nowrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .4rem;
+  min-height: 2rem;
+  padding: .25rem .5rem;
+}
+
+.linx-lite .home-summary .equipment-panel .runtime-checks .status-chip {
+  flex: 0 0 auto;
+  margin: 0;
+}
+
+@media (min-width: 1024px) {
+  .linx-lite .home-summary .overview-columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: minmax(min-content, 1fr);
+  }
+}
+
+@media (max-height: 850px) and (min-width: 901px) {
+  .linx-lite .shell { gap: 8px; padding: 8px; }
+  .linx-lite .topbar { min-height: 48px; padding-block: 5px; }
+  .linx-lite .sidebar { padding-block: 8px; }
+  .linx-lite .sidebar .nav-note { display: none; }
+  .linx-lite .nav-search { margin-bottom: 5px; }
+  .linx-lite .nav-group { margin-top: 4px; }
+  .linx-lite .nav-group h2 { margin-block: 5px 2px; }
+  .linx-lite .shell > .sidebar .nav-button { min-height: 30px; padding-block: 4px; margin-block: 1px; }
+  .linx-lite #main { gap: 6px; }
+  .linx-lite #main > .toolbar { padding-block: 4px; }
+  .linx-lite .home-summary { gap: 6px; }
+  .linx-lite .home-summary .overview-columns,
+  .linx-lite .home-summary .overview-metrics { gap: 6px; }
+  .linx-lite .home-summary .overview-columns { grid-auto-rows: auto; }
+  .linx-lite .home-summary :is(.overview-panel, .metric-card, .home-login-note) { padding: 6px 10px; }
+  .linx-lite .home-summary .metric-card { gap: 2px; }
+  .linx-lite .home-summary .metric-card > strong { font-size: 1.25rem; }
+  .linx-lite .home-summary .panel-heading { margin-bottom: 5px; }
+  .linx-lite .home-summary .panel-heading h2 { margin-top: 0; }
+  .linx-lite .home-summary .runtime-summary { padding-block: 3px; }
+  .linx-lite .home-summary .equipment-panel .runtime-checks { margin-block: 4px; gap: 3px 6px; }
+  .linx-lite .home-summary .equipment-panel .runtime-checks > div { min-height: 26px; padding-block: 2px; }
+  .linx-lite .home-summary .equipment-panel .runtime-checks > div:first-child { margin-block: 0; }
+  .linx-lite .home-summary .equipment-panel .runtime-checks > div > span:first-child { min-width: 0; gap: 4px; }
+  .linx-lite .home-summary .equipment-panel .runtime-checks .status-chip { padding: 2px 4px; }
+  .linx-lite .home-summary .overview-panel :is(th, td) { padding: 4px 6px; }
+  .linx-lite .home-summary .overview-panel td button { min-height: 22px; padding: 2px 4px; }
+  .linx-lite .home-summary .trend-bars { height: 105px; }
+  .linx-lite .home-summary .home-empty { min-height: 56px; }
+  .linx-lite .home-summary .todo-item { padding-block: 4px; }
+  .linx-lite .linx-home-tabs { margin-bottom: 0; }
+  .linx-lite .linx-home-tabs button { min-height: 30px; padding-block: 3px; }
+  .linx-lite .wave-workspace :is(.wave-tools, .wave-analysis-heading) { padding-block: 4px; }
+  .linx-lite .wave-workspace .precision-wave { padding: 8px; }
+  .linx-lite .wave-workspace .precision-wave:not(:fullscreen) .wave-plot { height: clamp(140px, calc(100dvh - 535px), 280px); }
+  .linx-lite .wave-workspace .filters { column-gap: 8px; padding-bottom: 6px; }
+  .linx-lite .wave-workspace .filters > label > :is(input:not([type="checkbox"]):not([type="datetime-local"]), select) { width: clamp(120px, 12vw, 172px); }
+  .linx-lite .wave-tab-library .table-scroll { max-height: max(8rem, calc(100dvh - 440px)); }
+}
+
+@media (max-height: 850px) and (min-width: 1024px) {
+  .linx-lite .home-summary .overview-columns {
+    grid-template-areas: "recent equipment" "trend todo";
+  }
+  .linx-lite .home-summary .recent-panel { grid-area: recent; }
+  .linx-lite .home-summary .equipment-panel { grid-area: equipment; }
+  .linx-lite .home-summary .trend-panel { grid-area: trend; }
+  .linx-lite .home-summary .todo-panel { grid-area: todo; }
+}
+
+@media (max-height: 850px) and (min-width: 1280px) {
+  .linx-lite .home-summary .equipment-panel .runtime-checks {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.linx-home-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.linx-home-tabs button[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* 低性能模式的地图替身：静态底图铺满，不做任何变换动画 */
+.nx-stage-still {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #dfe8f2;
+}
+
+.nx-stage-still .nx-still-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+  user-select: none;
+  pointer-events: none;
+}

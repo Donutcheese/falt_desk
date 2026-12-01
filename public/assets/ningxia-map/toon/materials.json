@@ -1,0 +1,132 @@
+{
+ "TC/Enamel": {
+  "baseColor": "#F7F4EC",
+  "metallic": 0.02,
+  "roughness": 0.72,
+  "emissive": [
+   0.0,
+   0.0,
+   0.0
+  ]
+ },
+ "TC/White": {
+  "baseColor": "#FFFDF6",
+  "metallic": 0.0,
+  "roughness": 0.62,
+  "emissive": [
+   0.0,
+   0.0,
+   0.0
+  ]
+ },
+ "TC/Steel": {
+  "baseColor": "#2E8BC7",
+  "metallic": 0.18,
+  "roughness": 0.46,
+  "emissive": [
+   0.0,
+   0.0,
+   0.0
+  ]
+ },
+ "TC/SteelDark": {
+  "baseColor": "#1A547A",
+  "metallic": 0.22,
+  "roughness": 0.52,
+  "emissive": [
+   0.0,
+   0.0,
+   0.0
+  ]
+ },
+ "TC/Roof": {
+  "baseColor": "#3A7498",
+  "metallic": 0.1,
+  "roughness": 0.58,
+  "emissive": [
+   0.0,
+   0.0,
+   0.0
+  ]
+ },
+ "TC/Glass": {
+  "baseColor": "#20445C",
+  "metallic": 0.55,
+  "roughness": 0.16,
+  "emissive": [
+   0.063,
+   0.269,
+   0.242
+  ]
+ },
+ "TC/Glow": {
+  "baseColor": "#7EF3E8",
+  "metallic": 0.0,
+  "roughness": 0.35,
+  "emissive": [
+   0.209,
+   0.896,
+   0.807
+  ]
+ },
+ "TC/Gold": {
+  "baseColor": "#FFC34D",
+  "metallic": 0.3,
+  "roughness": 0.35,
+  "emissive": [
+   0.45,
+   0.246,
+   0.033
+  ]
+ },
+ "TC/Cyan": {
+  "baseColor": "#1DB8C9",
+  "metallic": 0.1,
+  "roughness": 0.3,
+  "emissive": [
+   0.01,
+   0.407,
+   0.496
+  ]
+ },
+ "TC/Concrete": {
+  "baseColor": "#F5F2EB",
+  "metallic": 0.0,
+  "roughness": 0.93,
+  "emissive": [
+   0.0,
+   0.0,
+   0.0
+  ]
+ },
+ "TC/ConcreteDark": {
+  "baseColor": "#D6CEBF",
+  "metallic": 0.0,
+  "roughness": 0.9,
+  "emissive": [
+   0.0,
+   0.0,
+   0.0
+  ]
+ },
+ "TC/Ink": {
+  "baseColor": "#243028",
+  "metallic": 0.05,
+  "roughness": 0.8,
+  "emissive": [
+   0.0,
+   0.0,
+   0.0
+  ]
+ },
+ "TC/Accent": {
+  "baseColor": "#E85D3A",
+  "metallic": 0.02,
+  "roughness": 0.55,
+  "emissive": [
+   0.565,
+   0.077,
+   0.03
+  ]
+ }
+}

@@ -1,0 +1,328 @@
+/* Studio 升级工作台专用样式层：
+ * 1. 不引入 tailwindcss/preflight，绝不污染 AppShell 及其他 10 个既有业务页面；
+ * 2. source 仅扫描 studio / fault / wave / manual 目录，不触碰其余页面类名；
+ * 3. 在 .cepri-studio-scope 作用域内重置裸控件默认边距与高度，并用 important 确保原子类稳定优先生效。
+ */
+@import "tailwindcss/theme.css";
+@custom-variant dark (&:where(.dark, .dark *));
+@import "tailwindcss/utilities.css" source("./features/studio") important;
+@source "./features/fault";
+@source "./features/wave";
+@source "./features/manual";
+@source "./features/ningxia-map/studio";
+
+.cepri-studio-scope {
+  --surface-canvas: #e4edf9;
+  --surface-panel: #ffffff;
+  --surface-subtle: #f3f7fe;
+  --surface-rail: #f5f9ff;
+  --border-hairline: #d4e0f2;
+  --border-strong: #b9cbe6;
+  --ink-primary: #0b192e;
+  --ink-secondary: #3b4f6e;
+  --ink-muted: #677b99;
+  --accent-cobalt: #165dff;
+  --accent-sapphire: #2563eb;
+  --accent-cyan: #0891b2;
+  --accent-indigo: #4f46e5;
+  --status-nominal: #059669;
+  --status-warning: #d97706;
+  --status-fault: #e11d48;
+  font-family: "Plus Jakarta Sans", "Noto Sans SC", "Microsoft YaHei UI", -apple-system, BlinkMacSystemFont, sans-serif;
+  color: var(--ink-primary);
+}
+
+.dark .cepri-studio-scope,
+body.dark .cepri-studio-scope {
+  --surface-canvas: #070f1d;
+  --surface-panel: #0c172a;
+  --surface-subtle: #111f37;
+  --surface-rail: #091324;
+  --border-hairline: #1d3050;
+  --border-strong: #2c456e;
+  --ink-primary: #e6eefc;
+  --ink-secondary: #9bb1d1;
+  --ink-muted: #6d86ab;
+}
+
+/* 仅在 .cepri-studio-scope 内部中和外层 styles-shell.css / styles-controls.css 的裸元素默认样式 */
+:where(.cepri-studio-scope) button,
+:where(.cepri-studio-scope) input:not([type="checkbox"]):not([type="radio"]),
+:where(.cepri-studio-scope) select,
+:where(.cepri-studio-scope) textarea {
+  min-height: 0;
+  box-shadow: none;
+  padding: 0;
+  margin: 0;
+  background-color: transparent;
+  border-width: 0;
+  border-style: solid;
+  border-color: var(--border-hairline);
+  border-radius: 0;
+  font: inherit;
+  color: inherit;
+}
+
+.shell .cepri-studio-scope select:not([multiple]):not([size]),
+.cepri-studio-scope select:not([multiple]):not([size]) {
+  -webkit-appearance: none;
+  appearance: none;
+  min-height: 0;
+  box-shadow: none;
+  padding-right: 1.7rem !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23566780' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: right 0.45rem center !important;
+  background-size: 0.78rem 0.78rem !important;
+  text-overflow: ellipsis;
+}
+
+body.dark .shell .cepri-studio-scope select:not([multiple]):not([size]),
+body.dark .cepri-studio-scope select:not([multiple]):not([size]),
+.dark .cepri-studio-scope select:not([multiple]):not([size]) {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239bb1d1' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") !important;
+}
+
+:where(.cepri-studio-scope) h1,
+:where(.cepri-studio-scope) h2,
+:where(.cepri-studio-scope) h3,
+:where(.cepri-studio-scope) h4,
+:where(.cepri-studio-scope) p,
+:where(.cepri-studio-scope) dl,
+:where(.cepri-studio-scope) dd {
+  margin: 0;
+}
+
+:where(.cepri-studio-scope) table {
+  border-collapse: collapse;
+  width: 100%;
+  white-space: normal;
+}
+
+:where(.cepri-studio-scope) th,
+:where(.cepri-studio-scope) td {
+  padding: 0;
+  border-top: 0;
+}
+
+.cepri-studio-scope .font-mono-num {
+  font-family: "JetBrains Mono", "Cascadia Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.cepri-studio-scope .tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.cepri-studio-scope .cepri-hero-gradient {
+  background: linear-gradient(125deg, #0d2247 0%, #1648b8 54%, #0e7490 100%);
+}
+
+.cepri-studio-scope .cepri-accent-bar {
+  background: linear-gradient(90deg, #165dff 0%, #0ea5e9 55%, #06b6d4 100%);
+}
+
+.cepri-studio-scope.cepri-canvas-bg,
+.cepri-studio-scope .cepri-canvas-bg {
+  background: radial-gradient(circle at 18% 12%, #f1f6ff 0%, #e4edf9 52%, #d8e5f7 100%);
+}
+
+.dark .cepri-studio-scope.cepri-canvas-bg,
+.dark .cepri-studio-scope .cepri-canvas-bg,
+body.dark .cepri-studio-scope.cepri-canvas-bg,
+body.dark .cepri-studio-scope .cepri-canvas-bg {
+  background: radial-gradient(circle at 18% 12%, #0d1a31 0%, #081122 55%, #050b16 100%);
+}
+
+.cepri-studio-scope input[type="range"].precision-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 5px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #cfe0fb 0%, #a5c4f7 100%);
+  outline: none;
+}
+
+body.dark .cepri-studio-scope input[type="range"].precision-slider,
+.dark .cepri-studio-scope input[type="range"].precision-slider {
+  background: linear-gradient(90deg, #1d355b 0%, #274a82 100%);
+}
+
+.cepri-studio-scope input[type="range"].precision-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #165dff;
+  border: 2px solid #ffffff;
+  box-shadow: 0 2px 6px rgba(22, 93, 255, 0.42);
+  cursor: pointer;
+}
+
+/* 让故障记录 / 波形数据 / 手动测距三页紧凑贴合工作区容器 */
+#content:has(> .cepri-studio-fill) {
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.cepri-studio-fill {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* 宽屏桌面下让故障记录页以全宽双层构图铺满主工作区（兼容 120%~140% 界面放大档位），窄屏保留 AppShell 原生抽屉切换 */
+@media (min-width: 1024px) {
+  .shell:has(.cepri-fault-studio) {
+    grid-template-columns: 228px minmax(0, 1fr);
+  }
+  .shell:has(.cepri-fault-studio) > .inspector:not(.drawer-open) {
+    display: none;
+  }
+}
+
+@media (max-width: 900px) {
+  #content:has(> .cepri-studio-fill) {
+    overflow: auto;
+  }
+  .cepri-studio-fill {
+    overflow: visible;
+    min-height: 680px;
+  }
+}
+
+/* 右上角未登录账户入口：强制使用高辨识度品牌蓝图标与蓝字（覆盖液态玻璃浅色透明底，避免白底白图标看不清） */
+html .shell > .topbar .header-actions .login-entry-sapphire {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%) !important;
+  color: #165dff !important;
+  border: 1px solid #93c5fd !important;
+  box-shadow: 0 2px 8px rgba(22, 93, 255, 0.14);
+  font-weight: 700;
+}
+html .shell > .topbar .header-actions .login-entry-sapphire svg {
+  color: #165dff !important;
+  stroke: #165dff !important;
+}
+html .shell > .topbar .header-actions .login-entry-sapphire:hover {
+  background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%) !important;
+  border-color: #3b82f6 !important;
+  color: #0e47d1 !important;
+}
+body.dark .shell > .topbar .header-actions .login-entry-sapphire {
+  background: rgba(22, 93, 255, 0.24) !important;
+  color: #60a5fa !important;
+  border: 1px solid rgba(56, 189, 248, 0.5) !important;
+  box-shadow: 0 2px 10px rgba(14, 165, 233, 0.2);
+}
+body.dark .shell > .topbar .header-actions .login-entry-sapphire svg {
+  color: #60a5fa !important;
+  stroke: #60a5fa !important;
+}
+
+/* ===== 零布局挤压 · 顶部悬浮钴蓝玻璃告警指挥卡（对齐最新 Studio 设计） ===== */
+@keyframes cepri-alarm-enter {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -18px, 0) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes cepri-blue-beam {
+  0% {
+    background-position: 0% 50%;
+  }
+  100% {
+    background-position: 200% 50%;
+  }
+}
+
+@keyframes cepri-blue-halo {
+  0%,
+  100% {
+    box-shadow:
+      0 22px 54px -14px rgba(22, 93, 255, 0.34),
+      0 0 0 1px rgba(56, 189, 248, 0.34),
+      0 0 24px -4px rgba(22, 93, 255, 0.24);
+  }
+  50% {
+    box-shadow:
+      0 26px 62px -12px rgba(22, 93, 255, 0.48),
+      0 0 0 1.5px rgba(56, 189, 248, 0.62),
+      0 0 36px -2px rgba(14, 165, 233, 0.38);
+  }
+}
+
+@keyframes cepri-eq-wave {
+  0%,
+  100% {
+    transform: scaleY(0.35);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.cepri-blue-alert-shell {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(
+    152deg,
+    rgba(255, 255, 255, 0.95) 0%,
+    rgba(240, 247, 255, 0.92) 55%,
+    rgba(230, 243, 255, 0.94) 100%
+  );
+  border: 1px solid rgba(59, 130, 246, 0.42);
+  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  animation:
+    cepri-alarm-enter 280ms cubic-bezier(0.16, 1, 0.3, 1) forwards,
+    cepri-blue-halo 2.6s ease-in-out infinite;
+}
+
+body.dark .cepri-blue-alert-shell {
+  background: linear-gradient(
+    152deg,
+    rgba(11, 24, 49, 0.95) 0%,
+    rgba(8, 19, 41, 0.93) 55%,
+    rgba(11, 28, 58, 0.96) 100%
+  );
+  border: 1px solid rgba(56, 189, 248, 0.42);
+}
+
+.cepri-blue-alert-beam {
+  background: linear-gradient(
+    90deg,
+    #165dff 0%,
+    #38bdf8 25%,
+    #2563eb 50%,
+    #06b6d4 75%,
+    #165dff 100%
+  );
+  background-size: 200% 100%;
+  animation: cepri-blue-beam 2.8s linear infinite;
+}
+
+.cepri-blue-alert-header {
+  background: linear-gradient(122deg, #0b2256 0%, #1448c7 48%, #0284c7 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+.cepri-eq-bar {
+  transform-origin: bottom;
+  animation: cepri-eq-wave 0.9s ease-in-out infinite;
+}
